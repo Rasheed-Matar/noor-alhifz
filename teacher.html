@@ -82,6 +82,82 @@ body{font-family:'Segoe UI',Tahoma,'Arabic Typesetting',sans-serif;
 .tb-actions{display:flex;align-items:center;gap:8px}
 .tb-btn{width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,.8);cursor:pointer;transition:all .2s;position:relative;text-decoration:none;}
 .tb-btn:hover{background:rgba(255,255,255,.14);color:#fff}
+.sg-modebar{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap;background:#fff;border:1.5px solid var(--bdr);border-radius:14px;padding:5px;width:fit-content;max-width:100%}
+.sg-modebar .qbtn{border:none;background:transparent;box-shadow:none;padding:.5rem 1rem}
+.sg-modebar .qbtn.on{background:var(--gd);color:var(--gld)}
+.sg-hint{font-size:12px;color:var(--txm);background:var(--go);border:1px solid var(--bdr);border-radius:10px;padding:9px 12px;margin-bottom:12px;line-height:1.8}
+.sg-sum{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.sg-sum span{font-size:12px;font-weight:700;border-radius:20px;padding:5px 12px;background:#fff;border:1.5px solid var(--bdr);color:var(--gd)}
+.sg-sum .ok{background:#e3f6ea;border-color:#9bd7b4;color:#12703f}
+.sg-sum .ab{background:#fdeeee;border-color:#f1bcbc;color:#b3262f}
+.sg-head{display:grid;grid-template-columns:190px minmax(0,1fr) minmax(0,1fr);gap:12px;font-size:12.5px;font-weight:800;color:var(--gld);background:var(--gd);border-radius:12px;padding:9px 14px;margin-bottom:10px}
+.sg-head.sg-head-h{background:var(--gm)}
+.sg-row{display:grid;grid-template-columns:190px minmax(0,1fr) minmax(0,1fr);gap:12px;border:1.5px solid var(--bdr);border-radius:14px;padding:12px 14px;margin-bottom:10px;background:#fff;align-items:start;box-shadow:0 1px 3px rgba(10,61,43,.05);transition:border-color .2s,box-shadow .2s}
+.sg-row:hover{border-color:#b9d8c6;box-shadow:0 3px 10px rgba(10,61,43,.09)}
+.sg-row.done{border-color:#9bd7b4;background:linear-gradient(#fff,#f6fcf8)}
+.sg-row.absent{background:#f5f2f2;border-style:dashed;box-shadow:none}
+.sg-row.err{border-color:var(--red);box-shadow:0 0 0 3px rgba(230,57,70,.14)}
+.sg-st{display:flex;gap:10px;align-items:center}
+.sg-av{width:38px;height:38px;border-radius:50%;background:var(--gd);color:var(--gld);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;flex-shrink:0}
+.sg-row.absent .sg-av{background:#c9c2c2;color:#fff}
+.sg-who{font-weight:800;font-size:13.5px;color:var(--gd);line-height:1.4}
+.sg-badge{display:inline-block;font-size:10.5px;font-weight:700;border-radius:20px;padding:2px 9px;margin-top:4px}
+.sg-badge.hw{background:rgba(201,162,39,.16);color:#8a6d0a}
+.sg-badge.td{background:rgba(26,156,91,.13);color:#1a7a4a}
+.sg-badge.ab{background:rgba(230,57,70,.11);color:#c0392b}
+.sg-cell{min-width:0;background:#faf8f1;border:1px solid #efe9d6;border-radius:11px;padding:9px}
+.sg-ent{display:flex;gap:5px;align-items:center;margin-bottom:7px;flex-wrap:wrap}
+.sg-ent select{flex:1 1 96px;min-width:0;height:36px;border:1.5px solid var(--bdr);border-radius:9px;padding:0 8px;font-family:inherit;font-size:13px;font-weight:600;color:var(--gd);background:#fff}
+.sg-fld{display:inline-flex;align-items:center;gap:3px;font-size:10.5px;color:var(--txm)}
+.sg-fld input{width:46px;height:36px;border:1.5px solid var(--bdr);border-radius:9px;text-align:center;font-family:inherit;font-size:13.5px;font-weight:700;background:#fff;box-sizing:border-box;color:var(--gd)}
+.sg-ent select:focus,.sg-fld input:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(201,162,39,.18)}
+.sg-ent .sg-x{width:26px;height:26px;border:none;background:#fdeeee;color:#c0392b;border-radius:50%;font-size:16px;line-height:1;cursor:pointer;flex-shrink:0}
+.sg-ent .sg-x:hover{background:#f8d4d4}
+.sg-lnb{font-size:10.5px;font-weight:700;color:#6b7a70;background:#fff;border:1px solid var(--bdr);border-radius:20px;padding:2px 6px;white-space:nowrap}
+.sg-lnb.bad{color:#b3262f;background:#fdeeee;border-color:#f1bcbc}
+.sg-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:2px}
+.sg-seg{display:inline-flex;background:#fff;border:1.5px solid var(--bdr);border-radius:10px;overflow:hidden}
+.sg-pill{font-size:12px;font-weight:700;padding:6px 12px;cursor:pointer;user-select:none;color:var(--txm);border-inline-start:1px solid var(--bdr);transition:background .15s}
+.sg-pill:first-child{border-inline-start:none}
+.sg-pill:hover{background:#f4f1e6}
+.sg-pill.sel.a{background:#1a9c5b;color:#fff}
+.sg-pill.sel.b{background:#e0b229;color:#4a3a00}
+.sg-pill.sel.g{background:#7cc576;color:#10351a}
+.sg-pill.sel.c{background:#e04a55;color:#fff}
+.sg-add{border:1.5px dashed #cfc7a8;background:transparent;border-radius:9px;font-family:inherit;font-size:12px;font-weight:700;color:var(--gd);padding:5px 12px;cursor:pointer}
+.sg-add:hover{background:#fff;border-color:var(--gold)}
+.sg-dis{font-size:12.5px;color:var(--txm);line-height:1.9;background:transparent;border:none;padding:0}
+.sg-savebar{position:sticky;bottom:0;z-index:5;padding-top:14px;margin-top:6px;background:linear-gradient(to bottom,rgba(255,255,255,0),#fff 38%)}
+.sg-rate-all{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:8px;font-size:12.5px}
+.sg-rate-all input,.sg-rate-row input{width:84px;height:34px;border:1.5px solid var(--bdr);border-radius:8px;text-align:center;font-family:inherit;font-size:13px;box-sizing:border-box}
+.sg-rate-hd,.sg-rate-row{display:grid;grid-template-columns:minmax(0,1fr) 92px 92px;gap:8px;align-items:center;padding:4px 2px;font-size:12.5px}
+.sg-rate-hd{font-weight:700;color:var(--gd)}
+.sg-rate-row{border-bottom:1px solid #f0ece0}
+@media(max-width:860px){
+  .sg-head{display:none}
+  .sg-row{grid-template-columns:minmax(0,1fr);gap:9px}
+  .sg-cell::before{content:attr(data-t);display:block;font-size:12px;font-weight:800;color:var(--gd);margin-bottom:6px}
+}
+
+.tb-bell{position:relative}
+.tb-bell-count{position:absolute;top:-5px;left:-5px;min-width:17px;height:17px;padding:0 4px;background:#e63946;color:#fff;border-radius:9px;font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center;border:2px solid #0a3d2b;box-sizing:content-box;line-height:1}
+.notif-panel{position:fixed;top:58px;left:12px;width:min(380px,calc(100vw - 24px));max-height:70vh;background:#fff;color:#1a2a1f;border-radius:14px;box-shadow:0 12px 40px rgba(0,0,0,.25);z-index:3000;display:none;flex-direction:column;overflow:hidden;border:1px solid #e3ebe5}
+.notif-panel.open{display:flex}
+.np-head{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-bottom:1px solid #eef2ee;font-weight:800;font-size:14px}
+.np-head a{font-size:12px;font-weight:700;color:#1b6b4a;cursor:pointer}
+.np-list{overflow-y:auto;flex:1}
+.np-item{display:flex;gap:10px;padding:11px 14px;border-bottom:1px solid #f1f4f1;cursor:pointer;align-items:flex-start}
+.np-item:hover{background:#f6faf7}
+.np-item.unread{background:rgba(230,57,70,.05)}
+.np-dot{width:8px;height:8px;border-radius:50%;background:#e63946;margin-top:6px;flex-shrink:0}
+.np-item:not(.unread) .np-dot{background:#cfd8d2}
+.np-from{font-size:12px;font-weight:800;color:#1b6b4a}
+.np-text{font-size:13px;line-height:1.55;word-break:break-word;white-space:pre-wrap}
+.np-time{font-size:11px;color:#8a9a8a;margin-top:2px}
+.np-empty{padding:28px 14px;text-align:center;color:#8a9a8a;font-size:13px}
+.np-foot{padding:10px 14px;border-top:1px solid #eef2ee;background:#f8fbf9;font-size:12.5px}
+.np-foot a{color:#1b6b4a;font-weight:800;cursor:pointer}
+
 .tb-notif-dot{position:absolute;top:6px;right:6px;width:7px;height:7px;border-radius:50%;background:var(--red);border:1.5px solid var(--gd);}
 .tb-avatar{width:36px;height:36px;border-radius:50%;border:2px solid var(--gold);background:linear-gradient(135deg,var(--gm),var(--gl));display:flex;align-items:center;justify-content:center;color:var(--gld);font-size:14px;font-weight:700;cursor:pointer;flex-shrink:0;}
 
@@ -139,6 +215,10 @@ body{font-family:'Segoe UI',Tahoma,'Arabic Typesetting',sans-serif;
 .three-col{display:grid;grid-template-columns:2fr 1fr;gap:12px;margin-bottom:1.4rem}
 .sess-grid{grid-template-columns:1fr 1.3fr;}
 .three-col.wide-right{grid-template-columns:1fr 1.4fr;}
+.msg-2col{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:start;margin-bottom:1.4rem}
+.msg-colA,.msg-colB{min-width:0}
+@media(max-width:1024px){.msg-2col{grid-template-columns:minmax(0,1fr)}}
+.np-reply{border:1px solid #cfe3d8;background:#f2faf5;color:#1b6b4a;border-radius:8px;padding:3px 10px;font-family:inherit;font-size:11.5px;font-weight:700;cursor:pointer;align-self:flex-start;flex-shrink:0}
 @media(max-width:1024px){.sess-grid{grid-template-columns:1fr}.three-col.wide-right{grid-template-columns:1fr}}
 
 .panel{background:var(--wh);border-radius:var(--r);border:1px solid var(--bdr);box-shadow:var(--sd1);overflow:hidden}
@@ -587,6 +667,10 @@ body{font-family:'Segoe UI',Tahoma,'Arabic Typesetting',sans-serif;
     </div>
   </div>
   <div class="tb-actions">
+    <button class="tb-btn tb-bell" id="tbBellBtn" onclick="toggleNotifPanel(event)" aria-label="الإشعارات" style="cursor:pointer;font-family:inherit;">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>
+      <span class="tb-bell-count" id="tbBellCount" style="display:none;">0</span>
+    </button>
     <a href="#" class="tb-btn" id="btnSwitchRole" title="تبديل الصلاحية" onclick="doSwitchRole();return false;" style="display:none">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 014-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 01-4 4H3"/></svg>
     </a>
@@ -597,6 +681,7 @@ body{font-family:'Segoe UI',Tahoma,'Arabic Typesetting',sans-serif;
   </div>
 </div>
 <div class="gstrip"></div>
+<div class="notif-panel" id="notifPanel"></div>
 
 <div class="layout">
 
@@ -765,7 +850,32 @@ body{font-family:'Segoe UI',Tahoma,'Arabic Typesetting',sans-serif;
 
     <!-- ═══ SESSION (إنجاز اليومي) ═══ -->
     <div class="scr" id="scr-sess">
-      <div class="three-col sess-grid">
+      <div class="sg-modebar">
+        <button class="qbtn qbtn-outline" id="sm-grid" onclick="setSessMode('grid')">📋 رصد الحلقة (جدول)</button>
+        <button class="qbtn qbtn-outline" id="sm-single" onclick="setSessMode('single')">👤 تسجيل طالب واحد / جماعي</button>
+      </div>
+      <div id="sess-grid-wrap">
+        <div class="panel">
+          <div class="panel-hd">
+            <div class="panel-title">📋 رصد الحفظ والمراجعة لكل الحلقة <span id="sg-date" style="font-size:11px;color:var(--txm);font-weight:400;"></span></div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button class="panel-act" onclick="openHwRates()">⚙️ المعدل اليومي للواجب</button>
+              <button class="panel-act" onclick="sgReload()">↻ إعادة تحميل</button>
+            </div>
+          </div>
+          <div class="panel-body">
+            <div class="sg-hint">يتعبّأ الحفظ والمراجعة تلقائياً من <b>واجب الطالب</b> (أو من تسجيل اليوم إن وُجد) — عدّل ما يلزم، اختر التقييم، ثم اضغط «حفظ الرصد». الغائب يُرحَّل واجبه كما هو لليوم التالي.</div>
+            <div class="sg-sum" id="sg-sum"></div>
+            <div class="sg-head"><div>الطالب</div><div>📖 الحفظ</div><div>🔄 المراجعة</div></div>
+            <div id="sg-body"><div class="empty-state"><div class="empty-state-txt">⏳ جارٍ التحميل...</div></div></div>
+            <div class="sg-savebar"><button class="btn-submit-modal" onclick="saveSessionGrid()" id="sg-save-btn">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+              حفظ الرصد لكل الطلاب
+            </button></div>
+          </div>
+        </div>
+      </div>
+      <div class="three-col sess-grid" id="sess-single-grid" style="display:none;">
         <div class="panel">
           <div class="panel-hd"><div class="panel-title">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
@@ -912,6 +1022,17 @@ body{font-family:'Segoe UI',Tahoma,'Arabic Typesetting',sans-serif;
     <!-- ═══ HOMEWORK (الواجب البيتي) ═══ -->
     <div class="scr" id="scr-homework">
 
+      <!-- ═══ الواجب المقترح تلقائياً ═══ -->
+      <div class="panel" style="margin-bottom:1rem;">
+        <div class="panel-body" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:space-between;">
+          <div style="font-size:12.5px;line-height:1.8;flex:1;min-width:220px;">✨ <b>الواجب المقترح لكل الحلقة</b> — يُحسب من المعدل اليومي لكل طالب ومن آخر موضع سُجّل له، وتراجعه قبل الاعتماد. الغائب اليوم يبقى واجبه كما هو.</div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button class="qbtn qbtn-primary" onclick="openHwDraftAll()">✨ اقتراح الواجب للحلقة</button>
+            <button class="qbtn qbtn-outline" onclick="openHwRates()">⚙️ المعدل اليومي</button>
+          </div>
+        </div>
+      </div>
+
       <!-- ═══ نموذج تسجيل الواجب ═══ -->
       <div class="panel">
         <div class="panel-hd">
@@ -1017,7 +1138,8 @@ body{font-family:'Segoe UI',Tahoma,'Arabic Typesetting',sans-serif;
 
     <!-- ═══ MESSAGES (مركز الرسائل) ═══ -->
     <div class="scr" id="scr-messages">
-      <div class="three-col wide-right">
+      <div class="msg-2col">
+        <div class="msg-colA">
         <div class="panel">
           <div class="panel-hd"><div class="panel-title">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
@@ -1063,6 +1185,7 @@ body{font-family:'Segoe UI',Tahoma,'Arabic Typesetting',sans-serif;
                 <option value="one">طالب واحد محدد</option>
                 <option value="all">جميع الطلاب النشطين</option>
                 <option value="supervisor">📨 المشرف</option>
+                <option value="fieldSupervisor" id="msg-fs-opt" hidden disabled>📨 المشرف الميداني</option>
               </select>
             </div>
             <div class="mf" id="msg-student-wrap">
@@ -1089,7 +1212,7 @@ body{font-family:'Segoe UI',Tahoma,'Arabic Typesetting',sans-serif;
             </button>
           </div>
         </div>
-
+        <div style="height:12px;"></div>
         <div class="panel">
           <div class="panel-hd">
             <div class="panel-title">
@@ -1100,21 +1223,41 @@ body{font-family:'Segoe UI',Tahoma,'Arabic Typesetting',sans-serif;
             <button class="panel-act" id="msg-sendall-btn" style="display:none;color:#16a34a;" onclick="sendAllQueue()">فتح الكل تباعاً</button>
           </div>
           <div class="panel-body" id="msg-queue-wrap">
-            <div class="empty-state"><div class="empty-state-txt">لا توجد رسائل جاهزة بعد — اضبط الخيارات على اليمين، ثم اضغط «تجهيز الرسائل»</div></div>
+            <div class="empty-state"><div class="empty-state-txt">لا توجد رسائل جاهزة بعد — اضبط الخيارات أعلاه، ثم اضغط «تجهيز الرسائل»</div></div>
           </div>
           <div style="padding:0 1.1rem 1rem;font-size:11px;color:var(--txl);line-height:1.6;">
             ⚠️ بعض المتصفحات تحظر فتح أكثر من نافذة واتساب دفعة واحدة. إن لم تُفتح كل النوافذ عند استخدام «فتح الكل»، فعّل النوافذ المنبثقة لهذا الموقع من إعدادات المتصفح، أو استخدم زر «إرسال» لكل رسالة على حدة.
           </div>
         </div>
+        </div>
+        <div class="msg-colB">
+        <div class="panel">
+        <div class="panel-hd">
+          <div class="panel-title">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#e63946" stroke-width="2"><path d="M18 8a6 6 0 00-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>
+            الواردة <span id="supMsgCount" style="font-size:11px;color:var(--txm);font-weight:400;"></span>
+          </div>
+          <button class="panel-act" onclick="markAllSupMsgsRead()">تعليم الكل كمقروء</button>
+        </div>
+        <div class="panel-body" id="supMsgList" style="padding:0;max-height:360px;overflow-y:auto;">
+          <div class="empty-state"><div class="empty-state-txt">لا توجد رسائل واردة بعد</div></div>
+        </div>
+        <div style="padding:12px 14px;border-top:1px solid var(--bdr);background:rgba(0,0,0,.02);">
+          <div style="font-weight:700;font-size:13px;margin-bottom:8px;">↩ رد سريع</div>
+          <select id="supReplyTo" style="width:100%;padding:9px 10px;border:1.5px solid #ddd5b8;border-radius:10px;font-family:inherit;font-size:13px;background:#fff;margin-bottom:8px;"></select>
+          <textarea id="supReplyBody" rows="3" placeholder="اكتب رسالتك أو ردّك هنا..." style="width:100%;padding:9px 10px;border:1.5px solid #ddd5b8;border-radius:10px;font-family:inherit;font-size:13px;background:#fff;resize:vertical;"></textarea>
+          <button id="supReplyBtn" onclick="sendSupReply()" style="margin-top:8px;width:100%;padding:10px;border:none;border-radius:10px;background:var(--em,#1b6b4a);color:#fff;font-family:inherit;font-weight:700;font-size:13.5px;cursor:pointer;">إرسال داخل الموقع</button>
+        </div>
       </div>
-
-      <div class="panel" style="margin-top:1.2rem;">
+      <div class="panel" style="margin-top:12px;">
         <div class="panel-hd"><div class="panel-title">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#e63946" stroke-width="2"><path d="M18 8a6 6 0 00-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>
-          الرسائل الواردة من المشرف <span id="supMsgCount" style="font-size:11px;color:var(--txm);font-weight:400;"></span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1b6b4a" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+          المرسلة <span id="supSentCount" style="font-size:11px;color:var(--txm);font-weight:400;"></span>
         </div></div>
-        <div class="panel-body" id="supMsgList" style="padding:0;">
-          <div class="empty-state"><div class="empty-state-txt">لا توجد رسائل واردة من المشرف بعد</div></div>
+        <div class="panel-body" id="supSentList" style="padding:0;max-height:300px;overflow-y:auto;">
+          <div class="empty-state"><div class="empty-state-txt">لا توجد رسائل مرسلة</div></div>
+        </div>
+      </div>
         </div>
       </div>
     </div>
@@ -1278,6 +1421,42 @@ body{font-family:'Segoe UI',Tahoma,'Arabic Typesetting',sans-serif;
       <button class="modal-close" onclick="cm('mStudentDetail')">×</button>
     </div>
     <div class="modal-body" id="student-detail-body"></div>
+  </div>
+</div>
+
+<!-- MODAL: المعدل اليومي للواجب -->
+<div class="modal-bg" id="mHwRates">
+  <div class="modal" style="max-width:560px;">
+    <div class="gold-top"></div>
+    <div class="modal-hd"><div class="modal-hd-t">⚙️ المعدل اليومي للواجب (بالأسطر)</div><button class="modal-close" onclick="cm('mHwRates')">×</button></div>
+    <div class="modal-body">
+      <div class="sg-hint">يُستخدم لاقتراح الواجب تلقائياً بعد كل رصد. 15 سطراً = صفحة. اترك الخانة فارغة لعدم اقتراح واجب لذلك النوع.</div>
+      <div class="sg-rate-all">
+        <span>تطبيق على الكل:</span>
+        <input type="number" min="0" id="hr-all-h" placeholder="حفظ">
+        <input type="number" min="0" id="hr-all-m" placeholder="مراجعة">
+        <button class="panel-act" onclick="hrApplyAll()">تطبيق</button>
+      </div>
+      <div class="sg-rate-hd"><span>الطالب</span><span>أسطر الحفظ</span><span>أسطر المراجعة</span></div>
+      <div id="hr-list"></div>
+      <button class="btn-submit-modal" onclick="saveHwRates()" style="margin-top:12px;">حفظ المعدلات</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: الواجب المقترح -->
+<div class="modal-bg" id="mHwDraft">
+  <div class="modal" style="max-width:860px;">
+    <div class="gold-top"></div>
+    <div class="modal-hd"><div class="modal-hd-t">📝 الواجب المقترح — راجعه ثم اعتمده</div><button class="modal-close" onclick="cm('mHwDraft')">×</button></div>
+    <div class="modal-body">
+      <div class="sg-hint">اقتُرح الواجب من معدل كل طالب اليومي ومن آخر موضع وصل إليه. عدّل أو ألغِ التحديد ثم اضغط «اعتماد». لا يظهر شيء في صفحة الطالب قبل الاعتماد.</div>
+      <div class="sg-head sg-head-h"><div>الطالب</div><div>📖 واجب الحفظ</div><div>🔄 واجب المراجعة</div></div>
+      <div id="hd-list"></div>
+      <div id="hd-absent" class="sg-hint" style="margin-top:10px;"></div>
+      <button class="btn-submit-modal" onclick="approveHwDraft()" style="margin-top:12px;">✅ اعتماد الواجب للمحدَّدين</button>
+      <button class="btn-cancel-modal" onclick="cm('mHwDraft')" style="margin-top:8px;width:100%;">تخطّي الآن</button>
+    </div>
   </div>
 </div>
 
@@ -1485,6 +1664,13 @@ body{font-family:'Segoe UI',Tahoma,'Arabic Typesetting',sans-serif;
         <input type="number" id="ec-discipline-max" min="0" max="100" step="1" oninput="updateEcTotalPreview()">
       </div>
 
+      <div class="mf" style="margin-bottom:6px;"><label>📊 نسبة الدرجة التلقائية للحفظ والمراجعة من الحد الأقصى (%)</label>
+        <div style="display:flex;gap:8px;">
+          <div style="flex:1;"><span style="font-size:11px;color:var(--txm);">ممتاز</span><input type="number" id="ec-pct-excellent" min="0" max="100" step="1"></div>
+          <div style="flex:1;"><span style="font-size:11px;color:var(--txm);">متوسط</span><input type="number" id="ec-pct-medium" min="0" max="100" step="1"></div>
+          <div style="flex:1;"><span style="font-size:11px;color:var(--txm);">ضعيف</span><input type="number" id="ec-pct-weak" min="0" max="100" step="1"></div>
+        </div>
+      </div>
       <div class="eval-cfg-total" id="ec-total-preview">مجموع التقييم الكلي: 100 (يشمل +10 لفتح الطالب صفحته)</div>
 
       <button class="btn-submit-modal" onclick="saveEvalConfig()">
@@ -1652,7 +1838,7 @@ let attTodayUnsub=null, evalTodayUnsub=null;
 const loadedAttendanceDates=new Set(), loadedEvalDates=new Set(), loadedSessionStudents=new Set();
 let loadedSessionsFullRange=null; // {from,to} آخر مدى تواريخ حُمّلت بالكامل لأجل التقارير
 // معايير التقييم اليومي — قابلة للتعديل والاعتماد من المحفّظ (الحضور من 20 + الحفظ والمراجعة والانضباط + مكافأة الفتح)
-const DEFAULT_EVAL_CONFIG={attPresent:20, attLate:10, attExcused:5, attAbsent:0, hifzMax:30, murajaaMax:30, disciplineMax:10};
+const DEFAULT_EVAL_CONFIG={attPresent:20, attLate:10, attExcused:5, attAbsent:0, hifzMax:30, murajaaMax:30, disciplineMax:10, pctExcellent:100, pctMedium:70, pctWeak:40};
 let evalConfig={...DEFAULT_EVAL_CONFIG};
 let currentSessStudentId=null, hifzEntries=[], murajaaEntries=[], editingSessionId=null;
 let bulkMode=false, bulkSelectedIds=new Set();
@@ -1713,7 +1899,7 @@ function sw(tab){
   document.querySelectorAll('.sb-item').forEach(b=>b.classList.remove('active'));
   const btn=document.querySelector('.sb-item[data-tab="'+tab+'"]');
   if(btn) btn.classList.add('active');
-  if(tab==='sess') renderSessSelect();
+  if(tab==='sess'){ renderSessSelect(); setSessMode(sessMode); }
   if(tab==='students') renderStudentsList();
   if(tab==='exams'){ renderExamStudentSelect(); renderExamJuzOptions(); renderExamsList(); }
   if(tab==='eval') renderEvalTab();
@@ -2297,6 +2483,41 @@ function evalTotalMax(){
 // خطوة الزيادة عند كل نقرة على الصندوق — تُحسب تناسبياً مع الحد الأقصى المعتمد (نحو 6 نقرات للوصول للحد الأقصى)
 function tapStepFor(max){ return Math.max(1, Math.round(max/6)); }
 
+// ═══ التقييم التلقائي من تقييمات الرصد ═══
+// ممتاز/متوسط/ضعيف ← نسبة من الحد الأقصى (قابلة للضبط في «معايير التقييم»)، ومتوسط المقاطع إن تعدّدت.
+function gradePct(score){
+  const c=evalConfig;
+  if(score==='ممتاز') return c.pctExcellent;
+  if(score==='متوسط') return c.pctMedium;
+  if(score==='ضعيف') return c.pctWeak;
+  if(score==='جيد') return Math.round((c.pctExcellent+c.pctMedium)/2); // سجلات قديمة فقط
+  return c.pctExcellent;
+}
+function autoEvalScore(entries,max){
+  if(!entries||!entries.length) return null;
+  const avg=entries.reduce((a,e)=>a+gradePct(e.score),0)/entries.length;
+  return Math.max(0,Math.min(max,Math.round(max*avg/100)));
+}
+function applyAutoEval(sids,date){
+  if(!sids||!sids.length) return;
+  if(!dailyEval[date]) dailyEval[date]={};
+  const data={};
+  sids.forEach(sid=>{
+    const recs=sessions.filter(x=>x.studentId===sid&&x.date===date);
+    const hifz=recs.flatMap(r=>r.hifz||[]), mur=recs.flatMap(r=>r.murajaa||[]);
+    const ev=dailyEval[date][sid]||(dailyEval[date][sid]=emptyEvalEntry());
+    const out={};
+    const hs=autoEvalScore(hifz,evalConfig.hifzMax), ms=autoEvalScore(mur,evalConfig.murajaaMax);
+    if(hs!==null&&!ev.hifzScoreManual){ ev.hifzScore=hs; out.hifzScore=hs; }
+    if(ms!==null&&!ev.murajaaScoreManual){ ev.murajaaScore=ms; out.murajaaScore=ms; }
+    if(!ev.disciplineScoreManual&&!ev.disciplineScore&&evalConfig.disciplineMax>0){ ev.disciplineScore=evalConfig.disciplineMax; out.disciplineScore=evalConfig.disciplineMax; }
+    if(Object.keys(out).length) data[sid]=out;
+  });
+  if(!Object.keys(data).length||!dailyEvalCol) return;
+  dailyEvalCol.doc(date).set(data,{merge:true}).catch(e=>console.warn('auto eval save err',e));
+  if(!navigator.onLine&&currentUser) queueOfflineWrite(`userdata/${currentUser.uid}/dailyEval/${date}`,data);
+}
+
 function computeStudentDailyScore(studentId, date){
   const attStatus=(attendance[date]||{})[studentId];
   const attScore=attScoreFor(attStatus);
@@ -2381,8 +2602,10 @@ function cycleEval(studentId, field){
   const cur = Number(dailyEval[date][studentId][key])||0;
   const next = cur>=max ? 0 : Math.min(max, cur+step);
   dailyEval[date][studentId][key]=next;
+  dailyEval[date][studentId][key+'Manual']=true; // تعديل يدوي: لا تكتب فوقه الدرجة التلقائية
 
   _scheduleEvalWrite(date,studentId,key,next);
+  _scheduleEvalWrite(date,studentId,key+'Manual',true);
 
   renderEvalTab();
 }
@@ -2427,10 +2650,12 @@ function saveManualEval(){
   if(!dailyEval[date][studentId]) dailyEval[date][studentId]=emptyEvalEntry();
   const key=EVAL_FIELD_KEY[field];
   dailyEval[date][studentId][key]=val;
+  dailyEval[date][studentId][key+'Manual']=true;
 
   const cellKey=date+'|'+studentId+'|'+key;
   if(_pendingEvalWrites[cellKey]){ clearTimeout(_pendingEvalWrites[cellKey]); delete _pendingEvalWrites[cellKey]; }
   _flushEvalWrite(date,studentId,key,val);
+  _flushEvalWrite(date,studentId,key+'Manual',true);
 
   cm('mManualEval');
   _manualEvalTarget=null;
@@ -2446,6 +2671,9 @@ function openEvalSettings(){
   document.getElementById('ec-hifz-max').value=evalConfig.hifzMax;
   document.getElementById('ec-murajaa-max').value=evalConfig.murajaaMax;
   document.getElementById('ec-discipline-max').value=evalConfig.disciplineMax;
+  document.getElementById('ec-pct-excellent').value=evalConfig.pctExcellent;
+  document.getElementById('ec-pct-medium').value=evalConfig.pctMedium;
+  document.getElementById('ec-pct-weak').value=evalConfig.pctWeak;
   updateEcTotalPreview();
   om('mEvalSettings');
 }
@@ -2468,6 +2696,9 @@ function saveEvalConfig(){
     hifzMax:Math.max(1,g('ec-hifz-max', DEFAULT_EVAL_CONFIG.hifzMax)),
     murajaaMax:Math.max(1,g('ec-murajaa-max', DEFAULT_EVAL_CONFIG.murajaaMax)),
     disciplineMax:g('ec-discipline-max', DEFAULT_EVAL_CONFIG.disciplineMax),
+    pctExcellent:Math.min(100,g('ec-pct-excellent', DEFAULT_EVAL_CONFIG.pctExcellent)),
+    pctMedium:Math.min(100,g('ec-pct-medium', DEFAULT_EVAL_CONFIG.pctMedium)),
+    pctWeak:Math.min(100,g('ec-pct-weak', DEFAULT_EVAL_CONFIG.pctWeak)),
   };
   if(userDocRef){
     userDocRef.set({evalConfig}, {merge:true}).catch(e=>console.warn('evalConfig save err', e));
@@ -2595,7 +2826,8 @@ function renderEvalInfoBox(){
   const c=evalConfig;
   el.innerHTML=`
     🟢 الحضور (من ${c.attPresent}): حاضر = ${c.attPresent} · متأخر = ${c.attLate} · عذر = ${c.attExcused} · غائب = 0<br>
-    📖🔄 الحفظ والمراجعة اليومية: اضغط على الصندوق فتزيد قيمته ${tapStepFor(c.hifzMax)} نقاط في كل مرة، وإذا تجاوز الحد الأقصى يعود من جديد للصفر (من ${c.hifzMax} للحفظ و${c.murajaaMax} للمراجعة)<br>
+    🤖 الحفظ والمراجعة والانضباط تُحسب <b>تلقائياً</b> عند «حفظ الرصد»: ممتاز = ${c.pctExcellent}% · متوسط = ${c.pctMedium}% · ضعيف = ${c.pctWeak}% من الحد الأقصى (متوسط المقاطع إن تعدّدت)، والانضباط ${c.disciplineMax} مبدئياً. أي تعديل يدوي منك يبقى ولا يُستبدل.<br>
+    📖🔄 للتعديل اليدوي: اضغط على الصندوق فتزيد قيمته ${tapStepFor(c.hifzMax)} نقاط في كل مرة، وإذا تجاوز الحد الأقصى يعود من جديد للصفر (من ${c.hifzMax} للحفظ و${c.murajaaMax} للمراجعة)<br>
     🕊️ الانضباط داخل الحلقة (الأدب والمشاغبة): من 0 إلى ${c.disciplineMax} نقاط بنفس طريقة النقر<br>
     ✎ لضبط أي قيمة يدوياً بدقة: اضغط على زر القلم الصغير أعلى الصندوق واكتب القيمة مباشرة.<br>
     ⭐ فتح الطالب لصفحته الخاصة اليوم (مرة واحدة تكفي): +${OPEN_BONUS} تلقائياً<br>
@@ -2840,7 +3072,7 @@ function renderAttendance(){
     const cur=todayAtt[s.id]||'';
     return `<div class="student-row">
       <div class="st-avatar" style="background:var(--go);color:var(--gd);">${ini(s.name)}</div>
-      <div class="st-info"><div class="st-name">${s.name}</div><div class="st-meta">الجزء ${s.juz||0}</div></div>
+      <div class="st-info"><div class="st-name" title="${certEsc(s.name)}">${certEsc(shortName(s.name))}</div><div class="st-meta">الجزء ${s.juz||0}</div></div>
       <div class="att-opts">
         <button class="att-btn type-p ${cur==='present'?'sel-p':''}" onclick="setAttendance('${s.id}','present')" title="حاضر">✓</button>
         <button class="att-btn type-l ${cur==='late'?'sel-l':''}" onclick="setAttendance('${s.id}','late')" title="متأخر (يُحسب حاضراً)">⏰</button>
@@ -3030,6 +3262,7 @@ function saveBulkSession(){
     touchedRecords.push(record);
   });
   saveSessionRecords(touchedRecords);
+  applyAutoEval([...bulkSelectedIds],today);
   if(sessionsCountTouchedIds.size){
     patchStudentsInTeacherDoc(live=>live.map(s=>
       sessionsCountTouchedIds.has(s.id) ? {...s, sessionsCount:(s.sessionsCount||0)+1} : s
@@ -3106,6 +3339,332 @@ function buildSessForm(isBulk){
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
       ${submitLabel}
     </button>`;
+}
+
+// ═══════════════════════════════════════════════════════════
+//  رصد الحلقة بجدول واحد + الواجب المقترح
+// ═══════════════════════════════════════════════════════════
+let sessMode='grid';
+const SG={g:{},h:{}};          // g = جدول الرصد ، h = مسودة الواجب
+let sgAbsentIds=[], sgHdAbsent=[];
+const SG_SCORES=[['ممتاز','a'],['جيد','g'],['متوسط','b'],['ضعيف','c']];
+const SG_OPTS=()=>SURAHS.map(s=>`<option value="${s.num}">${s.num}. ${s.name}</option>`).join('');
+let _sgOpts=null;
+function sgEsc(v){return String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function sgSurah(n){return SURAHS.find(s=>String(s.num)===String(n));}
+
+function setSessMode(m){
+  sessMode=m;
+  document.getElementById('sess-grid-wrap').style.display=m==='grid'?'block':'none';
+  document.getElementById('sess-single-grid').style.display=m==='single'?'':'none';
+  document.getElementById('sm-grid').classList.toggle('on',m==='grid');
+  document.getElementById('sm-single').classList.toggle('on',m==='single');
+  if(m==='grid') sgBuild();
+}
+
+// آخر نهاية مسجّلة للطالب (حفظ/مراجعة) من أحدث جلسة تحتوي هذا النوع
+function sgLastEnd(sid,type){
+  const list=sessions.filter(x=>x.studentId===sid&&(x[type]||[]).length)
+    .sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(b.createdAt||'').localeCompare(a.createdAt||''));
+  if(!list.length) return null;
+  const arr=list[0][type]; const e=arr[arr.length-1];
+  return {surahNum:Number(e.surahNum),to:Number(e.to)};
+}
+// اتجاه الحفظ في المركز: من الناس (114) إلى الفاتحة (1)، والآيات داخل كل سورة تصاعدية.
+// الموضع التالي بعد (سورة، آية نهاية). المراجعة تدور على المحفوظ فقط: عند تجاوز آخر ما حُفظ ترجع إلى الناس.
+function sgPosAfter(surahNum,to,type,frontier){
+  const s=sgSurah(surahNum); if(!s) return {surahNum:114,from:1};
+  const cap=(type==='murajaa'&&frontier&&frontier.surahNum===s.num)?Math.min(frontier.to,s.ayahs):s.ayahs;
+  if(to<cap) return {surahNum:s.num,from:to+1};
+  const nxt=s.num-1;
+  if(type==='murajaa'){
+    if(nxt<1||(frontier&&nxt<frontier.surahNum)) return {surahNum:114,from:1}; // دورة جديدة
+    return {surahNum:nxt,from:1};
+  }
+  if(nxt<1) return null; // انتهى المصحف
+  return {surahNum:nxt,from:1};
+}
+function sgNextPos(sid,type){
+  const frontier=sgLastEnd(sid,'hifz');
+  const last=sgLastEnd(sid,type);
+  if(!last) return {surahNum:114,from:1};
+  return sgPosAfter(last.surahNum,last.to,type,type==='murajaa'?frontier:null);
+}
+// مقاطع تغطي عدد الأسطر المطلوب، وتنتقل للسورة التالية إن انتهت السورة قبل اكتمال العدد
+function sgSpanEntries(sid,type,lines){
+  const frontier=type==='murajaa'?sgLastEnd(sid,'hifz'):null;
+  let pos=sgNextPos(sid,type), remaining=lines, out=[];
+  for(let k=0;k<8&&pos&&remaining>0;k++){
+    const s=sgSurah(pos.surahNum); if(!s) break;
+    const cap=(frontier&&frontier.surahNum===s.num)?Math.min(frontier.to,s.ayahs):s.ayahs;
+    if(pos.from>cap) break;
+    let to=pos.from, got=0, reached=false;
+    for(;to<=cap;to++){
+      got=(computeQuranSpan(s.num,pos.from,to)||{}).totalLines||0;
+      if(got>=remaining){reached=true;break;}
+    }
+    if(!reached) to=cap;
+    out.push({surahNum:String(s.num),from:pos.from,to});
+    remaining-=got;
+    if(reached) break;
+    pos=sgPosAfter(s.num,to,type,frontier);
+    if(pos&&out.some(e=>e.surahNum===String(pos.surahNum))) break; // لا تكرار لسورة داخل الواجب نفسه (نهاية الدورة)
+  }
+  return out;
+}
+function sgLines(e){
+  const sp=computeQuranSpan(e.surahNum,e.from,e.to); return sp?sp.totalLines:0;
+}
+function sgEntOK(e){
+  const s=sgSurah(e.surahNum); if(!s) return false;
+  return Number.isInteger(e.from)&&Number.isInteger(e.to)&&e.from>=1&&e.to>=e.from&&e.to<=s.ayahs;
+}
+
+// ── بناء الجدول ──
+async function sgBuild(){
+  const body=document.getElementById('sg-body'); if(!body) return;
+  document.getElementById('sg-date').textContent='— '+getDateLabel();
+  body.innerHTML='<div class="empty-state"><div class="empty-state-txt">⏳ جارٍ التحميل...</div></div>';
+  try{ await ensureSessionsForDateRange(TODAY(),TODAY()); await ensureAttendanceDate(TODAY()); }catch(e){ console.warn('sgBuild load',e); }
+  const today=TODAY(), att=attendance[today]||{};
+  const active=students.filter(s=>!s.archived);
+  SG.g={}; sgAbsentIds=[];
+  active.forEach(s=>{
+    const rec=sessions.find(x=>x.studentId===s.id&&x.date===today);
+    const hw=homework[s.id];
+    const absent=att[s.id]==='absent'||att[s.id]==='excused';
+    const st={absent,forced:false,src:'',hifz:{entries:[],score:''},murajaa:{entries:[],score:''}};
+    const take=arr=>(arr||[]).map(e=>({surahNum:String(e.surahNum),from:Number(e.from),to:Number(e.to)}));
+    if(rec&&((rec.hifz||[]).length||(rec.murajaa||[]).length)){
+      st.src='td';
+      st.hifz.entries=take(rec.hifz); st.hifz.score=sgGradeOf((rec.hifz||[])[0]);
+      st.murajaa.entries=take(rec.murajaa); st.murajaa.score=sgGradeOf((rec.murajaa||[])[0]);
+    } else if(hw&&((hw.hifz||[]).length||(hw.murajaa||[]).length)){
+      st.src='hw';
+      st.hifz.entries=take(hw.hifz); st.murajaa.entries=take(hw.murajaa);
+      st.hifz.score='ممتاز'; st.murajaa.score='ممتاز';
+    }
+    if(absent) sgAbsentIds.push(s.id);
+    SG.g[s.id]=st;
+  });
+  sgRender();
+}
+function sgGradeOf(e){ const g=e&&e.score; return (g==='ممتاز'||g==='جيد'||g==='متوسط'||g==='ضعيف')?g:'ممتاز'; }
+function sgReload(){ sgBuild(); }
+
+function sgRender(){
+  const body=document.getElementById('sg-body'); if(!body) return;
+  const active=students.filter(s=>!s.archived);
+  if(!active.length){ body.innerHTML='<div class="empty-state"><div class="empty-state-txt">لا يوجد طلاب في حلقتك</div></div>'; return; }
+  body.innerHTML=active.map(s=>{
+    const st=SG.g[s.id]; if(!st) return '';
+    const dis=st.absent&&!st.forced;
+    const badge=dis?'<span class="sg-badge ab">غائب اليوم</span>':(st.src==='td'?'<span class="sg-badge td">مسجَّل اليوم — تعديل</span>':(st.src==='hw'?'<span class="sg-badge hw">معبّأ من الواجب</span>':''));
+    const hwTxt=sgHwText(homework[s.id]);
+    const cells=dis
+      ?`<div class="sg-cell sg-dis" style="grid-column:span 2;">لن يُرصد له اليوم، وواجبه الحالي <b>مُرحَّل كما هو</b> لليوم التالي${hwTxt?`:<br>${hwTxt}`:' (لا واجب مسجّل)'}.<br><a href="#" onclick="sgForce('${s.id}');return false;" style="color:var(--gd);font-weight:700;">رصد رغم الغياب</a></div>`
+      :`<div class="sg-cell" data-t="📖 الحفظ" id="sgc-g-${s.id}-hifz">${sgCell('g',s.id,'hifz')}</div>
+        <div class="sg-cell" data-t="🔄 المراجعة" id="sgc-g-${s.id}-murajaa">${sgCell('g',s.id,'murajaa')}</div>`;
+    return `<div class="sg-row ${dis?'absent':(sgDone(s.id)?'done':'')}" id="sgr-${s.id}"><div class="sg-st"><div class="sg-av">${sgEsc(ini(s.name))}</div><div><div class="sg-who" title="${sgEsc(s.name)}">${sgEsc(shortName(s.name))}</div>${badge}</div></div>${cells}</div>`;
+  }).join('');
+  sgSummary();
+}
+function sgDone(sid){
+  const st=SG.g[sid]; if(!st||(st.absent&&!st.forced)) return false;
+  const ok=(c)=>!c.entries.length||(!!c.score&&c.entries.every(sgEntOK));
+  return (st.hifz.entries.length+st.murajaa.entries.length)>0&&ok(st.hifz)&&ok(st.murajaa);
+}
+function sgSummary(){
+  const el=document.getElementById('sg-sum'); if(!el) return;
+  const act=students.filter(s=>!s.archived); let done=0,ab=0,todo=0;
+  act.forEach(s=>{ const st=SG.g[s.id]; if(!st) return; if(st.absent&&!st.forced) ab++; else if(sgDone(s.id)) done++; else todo++; });
+  el.innerHTML=`<span class="ok">✅ جاهز للحفظ: ${done}</span><span>⏳ ناقص: ${todo}</span>${ab?`<span class="ab">🚫 غائب: ${ab}</span>`:''}<span>👥 الكل: ${act.length}</span>`;
+}
+function sgHwText(hw){
+  if(!hw) return '';
+  const f=a=>(a||[]).map(e=>`${sgEsc(e.surah)} (${e.from}–${e.to})`).join('، ');
+  return [hw.hifz&&hw.hifz.length?'📖 '+f(hw.hifz):'',hw.murajaa&&hw.murajaa.length?'🔄 '+f(hw.murajaa):''].filter(Boolean).join(' — ');
+}
+function sgForce(sid){ const st=SG.g[sid]; if(!st) return; st.forced=true; sgRender(); }
+
+// خلية واحدة (حفظ أو مراجعة) — ns: g للرصد ، h للواجب المقترح
+function sgCell(ns,sid,type){
+  const st=SG[ns][sid]; if(!st) return '';
+  const c=st[type];
+  if(!_sgOpts) _sgOpts=SG_OPTS();
+  const ents=c.entries.map((e,i)=>{
+    const s=sgSurah(e.surahNum), max=s?s.ayahs:286;
+    const bad=!sgEntOK(e);
+    return `<div class="sg-ent">
+      <select onchange="sgSet('${ns}','${sid}','${type}',${i},'surahNum',this.value)">${_sgOpts.replace(`value="${e.surahNum}"`,`value="${e.surahNum}" selected`)}</select>
+      <span class="sg-fld">من<input type="number" min="1" max="${max}" value="${e.from}" ${bad?'style="border-color:var(--red)"':''} onchange="sgSet('${ns}','${sid}','${type}',${i},'from',this.value)" aria-label="من آية"></span>
+      <span class="sg-fld">إلى<input type="number" min="1" max="${max}" value="${e.to}" ${bad?'style="border-color:var(--red)"':''} onchange="sgSet('${ns}','${sid}','${type}',${i},'to',this.value)" aria-label="إلى آية"></span>
+      <span class="sg-lnb ${bad?'bad':''}">${bad?'⚠️ غير صحيح':'≈ '+sgLines(e)+' سطر'}</span>
+      <button class="sg-x" onclick="sgDel('${ns}','${sid}','${type}',${i})" aria-label="حذف">×</button>
+    </div>`;
+  }).join('');
+  const pills=ns==='g'&&c.entries.length?`<span class="sg-seg">${SG_SCORES.map(([n,k])=>`<span class="sg-pill ${k} ${c.score===n?'sel':''}" onclick="sgScore('${sid}','${type}','${n}')">${n}</span>`).join('')}</span>`:'';
+  return ents+`<div class="sg-bar">${pills}<button class="sg-add" onclick="sgAdd('${ns}','${sid}','${type}')">＋ ${c.entries.length?'مقطع آخر':'إضافة'}</button></div>`;
+}
+function sgRefresh(ns,sid,type){
+  const el=document.getElementById(`sgc-${ns}-${sid}-${type}`); if(el) el.innerHTML=sgCell(ns,sid,type);
+  if(ns==='g'){ const r=document.getElementById('sgr-'+sid); if(r&&!r.classList.contains('absent')) r.classList.toggle('done',sgDone(sid)); sgSummary(); }
+}
+function sgSet(ns,sid,type,i,field,val){
+  const e=SG[ns][sid][type].entries[i]; if(!e) return;
+  if(field==='surahNum'){
+    e.surahNum=String(val); const s=sgSurah(val);
+    if(s){ e.from=Math.min(e.from||1,s.ayahs); e.to=Math.min(Math.max(e.to||e.from,e.from),s.ayahs); }
+  } else e[field]=parseInt(val,10)||0;
+  sgRefresh(ns,sid,type);
+}
+function sgDel(ns,sid,type,i){ SG[ns][sid][type].entries.splice(i,1); sgRefresh(ns,sid,type); }
+function sgScore(sid,type,n){ SG.g[sid][type].score=n; sgRefresh('g',sid,type); const r=document.getElementById('sgr-'+sid); if(r) r.classList.remove('err'); }
+async function sgAdd(ns,sid,type){
+  const c=SG[ns][sid][type]; let pos;
+  if(c.entries.length){ // استكمال بعد آخر مقطع في الخلية نفسها
+    const l=c.entries[c.entries.length-1];
+    pos=sgPosAfter(l.surahNum,l.to,type,null)||{surahNum:Number(l.surahNum),from:l.to};
+  } else { try{ await ensureSessionsForStudent(sid); }catch(e){} pos=sgNextPos(sid,type); }
+  if(ns==='g'&&!c.score) c.score='ممتاز';
+  const s=sgSurah(pos.surahNum);
+  c.entries.push({surahNum:String(pos.surahNum),from:pos.from,to:Math.min(pos.from,s?s.ayahs:pos.from)});
+  sgRefresh(ns,sid,type);
+}
+
+// ── حفظ الرصد ──
+async function saveSessionGrid(){
+  const today=TODAY(), active=students.filter(s=>!s.archived);
+  const jobs=[];
+  document.querySelectorAll('.sg-row.err').forEach(r=>r.classList.remove('err'));
+  for(const s of active){
+    const st=SG.g[s.id]; if(!st||(st.absent&&!st.forced)) continue;
+    const h=st.hifz.entries, m=st.murajaa.entries;
+    if(!h.length&&!m.length) continue;
+    const bad=(arr,lbl)=>{ if(arr.some(e=>!sgEntOK(e))){ sgFail(s,`⚠️ آيات ${lbl} غير صحيحة للطالب ${s.name}`); return true; } return false; };
+    if(bad(h,'الحفظ')||bad(m,'المراجعة')) return;
+    if(h.length&&!st.hifz.score){ sgFail(s,`⚠️ حدّد تقييم الحفظ للطالب ${s.name}`); return; }
+    if(m.length&&!st.murajaa.score){ sgFail(s,`⚠️ حدّد تقييم المراجعة للطالب ${s.name}`); return; }
+    jobs.push(s);
+  }
+  if(!jobs.length){ toast('⚠️ لم تُعبّأ بيانات أي طالب بعد','error'); return; }
+  try{ await ensureSessionsForDateRange(today,today); }catch(e){}
+  const mk=(arr,score)=>arr.map(e=>{ const sr=sgSurah(e.surahNum); return {surah:sr.name,surahNum:String(e.surahNum),from:e.from,to:e.to,score,pagesLines:computeQuranSpan(e.surahNum,e.from,e.to)}; });
+  const touched=[], newIds=new Set(); let upd=0, neu=0;
+  jobs.forEach(s=>{
+    const st=SG.g[s.id];
+    const hifz=mk(st.hifz.entries,st.hifz.score), mur=mk(st.murajaa.entries,st.murajaa.score);
+    let rec=sessions.find(x=>x.studentId===s.id&&x.date===today);
+    if(rec){ rec.hifz=hifz; rec.murajaa=mur; rec.updatedAt=new Date().toISOString(); upd++; }
+    else{
+      rec={id:uid(),studentId:s.id,date:today,dateLabel:getDateLabel(),hifz,murajaa:mur,notes:'',createdAt:new Date().toISOString()};
+      sessions.push(rec); neu++; newIds.add(s.id); s.sessionsCount=(s.sessionsCount||0)+1;
+    }
+    touched.push(rec);
+  });
+  saveSessionRecords(touched);
+  if(newIds.size) patchStudentsInTeacherDoc(live=>live.map(s=>newIds.has(s.id)?{...s,sessionsCount:(s.sessionsCount||0)+1}:s));
+  applyAutoEval(jobs.map(s=>s.id),today);
+  toast(`✅ تم رصد ${jobs.length} طالب (${neu} جديد، ${upd} محدَّث)`);
+  await openHwDraft(jobs.map(s=>s.id));
+}
+function sgFail(s,msg){
+  toast(msg,'error'); const r=document.getElementById('sgr-'+s.id);
+  if(r){ r.classList.add('err'); r.scrollIntoView({behavior:'smooth',block:'center'}); }
+}
+
+// ── المعدل اليومي ──
+function openHwRates(){
+  const active=students.filter(s=>!s.archived);
+  document.getElementById('hr-list').innerHTML=active.map(s=>`<div class="sg-rate-row"><span>${sgEsc(s.name)}</span>
+    <input type="number" min="0" data-sid="${s.id}" data-k="h" value="${s.hwRateHifz||''}" placeholder="—">
+    <input type="number" min="0" data-sid="${s.id}" data-k="m" value="${s.hwRateMurajaa||''}" placeholder="—"></div>`).join('')||'<div class="empty-state-txt">لا طلاب</div>';
+  document.getElementById('hr-all-h').value=''; document.getElementById('hr-all-m').value='';
+  om('mHwRates');
+}
+function hrApplyAll(){
+  const h=document.getElementById('hr-all-h').value, m=document.getElementById('hr-all-m').value;
+  document.querySelectorAll('#hr-list input').forEach(i=>{ if(i.dataset.k==='h'&&h!=='') i.value=h; if(i.dataset.k==='m'&&m!=='') i.value=m; });
+}
+function saveHwRates(){
+  const map={};
+  document.querySelectorAll('#hr-list input').forEach(i=>{
+    const sid=i.dataset.sid; map[sid]=map[sid]||{h:0,m:0};
+    map[sid][i.dataset.k]=Math.max(0,parseInt(i.value,10)||0);
+  });
+  students.forEach(s=>{ if(map[s.id]){ s.hwRateHifz=map[s.id].h; s.hwRateMurajaa=map[s.id].m; } });
+  patchStudentsInTeacherDoc(live=>live.map(s=>map[s.id]?{...s,hwRateHifz:map[s.id].h,hwRateMurajaa:map[s.id].m}:s));
+  cm('mHwRates'); toast('✅ تم حفظ المعدلات اليومية');
+}
+
+// ── الواجب المقترح ──
+async function openHwDraftAll(){
+  try{ await ensureAttendanceDate(TODAY()); }catch(e){}
+  const att=attendance[TODAY()]||{};
+  const act=students.filter(s=>!s.archived);
+  sgAbsentIds=act.filter(s=>att[s.id]==='absent'||att[s.id]==='excused').map(s=>s.id);
+  const ids=act.filter(s=>!sgAbsentIds.includes(s.id)).map(s=>s.id);
+  if(!ids.length){ toast('⚠️ لا يوجد طلاب حاضرون لاقتراح واجب لهم','error'); return; }
+  if(!act.some(s=>s.hwRateHifz>0||s.hwRateMurajaa>0)){ toast('⚙️ حدّد المعدل اليومي للطلاب أولاً','error'); openHwRates(); return; }
+  await openHwDraft(ids,true);
+}
+async function openHwDraft(ids,all){
+  const today=TODAY();
+  await Promise.all(ids.map(id=>ensureSessionsForStudent(id).catch(()=>{})));
+  SG.h={};
+  ids.forEach(sid=>{
+    const s=students.find(x=>x.id===sid); if(!s) return;
+    const rec=sessions.find(x=>x.studentId===sid&&x.date===today)||{};
+    const prev=homework[sid]||{};
+    const st={on:true,hifz:{entries:[]},murajaa:{entries:[]}};
+    [['hifz',s.hwRateHifz],['murajaa',s.hwRateMurajaa]].forEach(([type,rate])=>{
+      const did=(rec[type]||[]).length;
+      if((did||all)&&rate>0){
+        st[type].entries=sgSpanEntries(sid,type,rate);
+      } else if(!did||all){ // لم يُسمَّع هذا النوع اليوم → يبقى واجبه السابق كما هو
+        st[type].entries=(prev[type]||[]).map(e=>({surahNum:String(e.surahNum),from:Number(e.from),to:Number(e.to)}));
+      }
+    });
+    SG.h[sid]=st;
+  });
+  sgHdAbsent=sgAbsentIds.filter(id=>!ids.includes(id)&&students.some(s=>s.id===id));
+  hdRender(); om('mHwDraft');
+}
+function hdRender(){
+  const el=document.getElementById('hd-list');
+  el.innerHTML=Object.keys(SG.h).map(sid=>{
+    const s=students.find(x=>x.id===sid), st=SG.h[sid];
+    const note=(!s.hwRateHifz&&!s.hwRateMurajaa)?'<div class="sg-ln" style="color:#b3262f;">لا معدل يومي محدّد لهذا الطالب</div>':'';
+    return `<div class="sg-row" id="hdr-${sid}"><div><label style="display:flex;gap:6px;align-items:center;cursor:pointer;"><input type="checkbox" ${st.on?'checked':''} onchange="SG.h['${sid}'].on=this.checked"><span class="sg-who" title="${sgEsc(s.name)}">${sgEsc(shortName(s.name))}</span></label>${note}</div>
+      <div class="sg-cell" data-t="📖 واجب الحفظ" id="sgc-h-${sid}-hifz">${sgCell('h',sid,'hifz')}</div>
+      <div class="sg-cell" data-t="🔄 واجب المراجعة" id="sgc-h-${sid}-murajaa">${sgCell('h',sid,'murajaa')}</div></div>`;
+  }).join('');
+  const ab=document.getElementById('hd-absent');
+  ab.style.display=sgHdAbsent.length?'block':'none';
+  ab.innerHTML=sgHdAbsent.length?`🕘 <b>الغائبون (${sgHdAbsent.length})</b>: ${sgHdAbsent.map(id=>sgEsc((students.find(s=>s.id===id)||{}).name)).join('، ')} — واجبهم الحالي مُرحَّل كما هو ولم يتغيّر.`:'';
+}
+function approveHwDraft(){
+  const patch={}, chosen=[];
+  for(const sid of Object.keys(SG.h)){
+    const st=SG.h[sid]; if(!st.on) continue;
+    const s=students.find(x=>x.id===sid);
+    if([...st.hifz.entries,...st.murajaa.entries].some(e=>!sgEntOK(e))){
+      toast(`⚠️ آيات غير صحيحة في واجب ${s?s.name:''}`,'error'); const r=document.getElementById('hdr-'+sid); if(r) r.classList.add('err'); return;
+    }
+    if(!st.hifz.entries.length&&!st.murajaa.entries.length) continue;
+    chosen.push(sid);
+  }
+  if(!chosen.length){ toast('⚠️ لا يوجد واجب محدَّد للاعتماد','error'); return; }
+  const fm=arr=>arr.map(e=>({surah:sgSurah(e.surahNum).name,surahNum:String(e.surahNum),from:e.from,to:e.to}));
+  chosen.forEach(sid=>{
+    const st=SG.h[sid];
+    const data={hifz:fm(st.hifz.entries),murajaa:fm(st.murajaa.entries),notes:'',date:TODAY(),dateLabel:getDateLabel(),createdAt:new Date().toISOString(),auto:true};
+    homework[sid]=data; patch['homework.'+sid]=data;
+  });
+  if(userDocRef) userDocRef.update(patch).catch(e=>{console.warn('hw approve err',e);toast('⚠️ تعذر حفظ الواجب','error');});
+  cm('mHwDraft'); toast(`✅ تم اعتماد الواجب لـ ${chosen.length} طالب`);
+  if(sessMode==='grid') sgBuild();
+  if(typeof renderHomeworkTab==='function') renderHomeworkTab();
 }
 
 function sessTab(tab){
@@ -3251,6 +3810,7 @@ function saveSession(){
     }
   }
   saveSessionRecords([record]);
+  applyAutoEval([record.studentId],record.date);
   editingSessionId=null;
   hifzEntries=[]; murajaaEntries=[];
   selectSessStudent(currentSessStudentId);
@@ -4142,17 +4702,29 @@ function offerSendExamResult(e){
   offerToastSend(e.status==='passed'?'إرسال نتيجة النجاح لولي الأمر عبر واتساب':'إرسال النتيجة لولي الأمر عبر واتساب',()=>sendExamResultMessage(e.id));
 }
 
+// الترشيحات تُعرض أسبوعياً (من السبت): يختفي المنجز من الأسابيع السابقة، ويبقى المعلّق (لم يُختبر بعد) مع وسم.
+let examShowOld=false;
+function examWeekStartMs(){
+  const d=new Date(); d.setHours(0,0,0,0);
+  d.setDate(d.getDate()-((d.getDay()+1)%7)); // السبت = بداية الأسبوع
+  return d.getTime();
+}
+function examIsOld(e){ const t=new Date(e.nominatedAt).getTime(); return isFinite(t)&&t<examWeekStartMs(); }
+function toggleExamOld(){ examShowOld=!examShowOld; renderExamsList(); }
 function renderExamsList(){
   const filter=document.getElementById('exam-filter-select')?document.getElementById('exam-filter-select').value:'all';
   let list=[...exams].reverse();
   if(filter!=='all') list=list.filter(e=>e.type===filter);
+  const hiddenOld=list.filter(e=>examIsOld(e)&&e.status!=='pending'&&e.status!=='scheduled');
+  if(!examShowOld) list=list.filter(e=>!(examIsOld(e)&&e.status!=='pending'&&e.status!=='scheduled'));
 
   const el=document.getElementById('exams-list');
+  const bar=(hiddenOld.length||examShowOld)?`<div style="padding:8px 14px;font-size:12px;color:var(--txm);display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid var(--bdr);"><span>📅 ترشيحات هذا الأسبوع${hiddenOld.length&&!examShowOld?` · ${hiddenOld.length} منجزة من أسابيع سابقة مخفيّة`:''}</span><a href="#" onclick="toggleExamOld();return false;" style="color:var(--gd);font-weight:700;">${examShowOld?'إخفاء الأسابيع السابقة':'عرض الأسابيع السابقة'}</a></div>`:'';
   if(!list.length){
-    el.innerHTML='<div class="empty-state"><div class="empty-state-txt">لا توجد ترشيحات بعد</div></div>';
+    el.innerHTML=bar+'<div class="empty-state"><div class="empty-state-txt">'+(hiddenOld.length?'لا توجد ترشيحات هذا الأسبوع بعد':'لا توجد ترشيحات بعد')+'</div></div>';
     return;
   }
-  el.innerHTML=list.map(e=>{
+  el.innerHTML=bar+list.map(e=>{
     const s=students.find(x=>x.id===e.studentId);
     const displayName=(s?s.name:'')||e.studentName||'محذوف';
     const st=examStatusInfo[e.status]||examStatusInfo.pending;
@@ -4162,7 +4734,7 @@ function renderExamsList(){
       <div class="st-avatar" style="background:var(--go);color:var(--gd);">${ini(displayName)}</div>
       <div class="st-info">
         <div class="st-name">${displayName}</div>
-        <div class="st-meta">${examTypeLabel[e.type]} — الجزء ${e.juzNum} (${e.juzName}) · ${date}${e.score?` · العلامة: ${e.score}`:''}</div>
+        <div class="st-meta">${examTypeLabel[e.type]} — الجزء ${e.juzNum} (${e.juzName}) · ${date}${examIsOld(e)?' · <span style="color:#b8860b;font-weight:700;">من أسبوع سابق</span>':''}${e.score?` · العلامة: ${e.score}`:''}</div>
       </div>
       <span class="month-badge ${st.cls}">${st.label}</span>
       ${s&&s.parentPhone?`<button class="att-wa-btn" title="${graded?'إرسال النتيجة عبر واتساب':'إرسال إشعار الترشيح عبر واتساب'}" onclick="${graded?`sendExamResultMessage('${e.id}')`:`sendExamNominationMessage('${e.id}')`}">
@@ -4206,13 +4778,16 @@ function renderMsgStudentSelect(){
 function applyMsgFieldVisibility(){
   const type=document.getElementById('msg-type').value;
   const scope=document.getElementById('msg-scope').value;
-  const isSup=scope==='supervisor';
+  const isFs=scope==='fieldSupervisor';
+  const isSup=scope==='supervisor'||isFs;
+  const supLbl=isFs?'المشرف الميداني':'المشرف';
+  const supPhoneNow=isFs?((_myFs&&_myFs.phone)||''):supervisorPhone;
 
   document.getElementById('msg-type-wrap').style.display=isSup?'none':'block';
   document.getElementById('msg-date-wrap').style.display=(!isSup&&type==='daily')?'block':'none';
   document.getElementById('msg-thanks-wrap').style.display=(!isSup&&type==='thanks')?'block':'none';
   document.getElementById('msg-broadcast-wrap').style.display=(isSup||type==='broadcast')?'block':'none';
-  document.getElementById('msg-broadcast-label').textContent=isSup?'نص الرسالة إلى المشرف *':'نص التعميم / الإعلان *';
+  document.getElementById('msg-broadcast-label').textContent=isSup?('نص الرسالة إلى '+supLbl+' *'):'نص التعميم / الإعلان *';
   const noteEl=document.getElementById('msg-auto-note');
   if(!isSup&&(type==='examNom'||type==='examResult'||type==='homework')){
     noteEl.style.display='block';
@@ -4229,11 +4804,11 @@ function applyMsgFieldVisibility(){
   // قناتا واتساب/SMS للمشرف متاحتان فقط إذا سجّل المشرف رقم جواله في إعدادات حسابه — وإلا فالقناة الوحيدة هي الإشعار داخل الموقع
   const waBtn=document.querySelector('.channel-btn[data-val="whatsapp"]');
   const smsBtn=document.querySelector('.channel-btn[data-val="sms"]');
-  const supNoPhone=isSup&&!supervisorPhone;
+  const supNoPhone=isSup&&!supPhoneNow;
   waBtn.disabled=supNoPhone; smsBtn.disabled=supNoPhone;
   if(supNoPhone&&document.getElementById('msg-channel').value!=='app') setMsgChannel('app');
   const hintEl=document.getElementById('msg-sup-phone-hint');
-  if(hintEl) hintEl.style.display=supNoPhone?'block':'none';
+  if(hintEl){ hintEl.style.display=supNoPhone?'block':'none'; hintEl.textContent=`ℹ️ ${supLbl} لم يسجّل رقم جوال في إعداداته بعد، لذا واتساب وSMS غير متاحين له حالياً — استخدم «داخل الموقع».`; }
 }
 
 // اختيار قناة الإرسال عبر الأزرار (واتساب / SMS / إشعار داخل الموقع)
@@ -4248,6 +4823,7 @@ function msgScopeChanged(){ applyMsgFieldVisibility(); resetMessageQueue(); }
 
 function renderMessagesHub(){
   renderMsgStudentSelect();
+  loadMyFieldSupervisor().then(fs=>{ const o=document.getElementById('msg-fs-opt'); if(o&&fs&&fs.id){ o.hidden=false; o.disabled=false; o.textContent='📨 المشرف الميداني'+(fs.name?' — '+fs.name:''); } });
   const dateEl=document.getElementById('msg-date');
   if(!dateEl.value) dateEl.value=TODAY();
   dateEl.max=TODAY();
@@ -4310,11 +4886,15 @@ function buildBroadcastMessage(s,text){
 async function buildMessageQueue(){
   const scope=document.getElementById('msg-scope').value;
 
-  if(scope==='supervisor'){
+  if(scope==='supervisor'||scope==='fieldSupervisor'){
+    const isFs=scope==='fieldSupervisor';
+    const lbl=isFs?'المشرف الميداني':'المشرف';
     const text=document.getElementById('msg-broadcast-text').value.trim();
-    if(!text){ toast('⚠️ اكتب نص الرسالة إلى المشرف أولاً','error'); return; }
+    if(!text){ toast(`⚠️ اكتب نص الرسالة إلى ${lbl} أولاً`,'error'); return; }
+    const fs=isFs?await loadMyFieldSupervisor():null;
+    if(isFs&&!(fs&&fs.id)){ toast('⚠️ لا يوجد مشرف ميداني مسند إليك','error'); return; }
     const msg=`📨 رسالة من المحفّظ *${window._teacherName||'—'}*${window._teacherCircle?` (${window._teacherCircle})`:''}:\n\n${text}`;
-    messageQueue=[{toSupervisor:true,name:'المشرف',phone:supervisorPhone,message:msg,sent:false}];
+    messageQueue=[{toSupervisor:true,supRole:isFs?'fieldSupervisor':'admin',supId:isFs?fs.id:null,supLabel:lbl,name:isFs?(fs.name||lbl):lbl,phone:isFs?(fs.phone||''):supervisorPhone,message:msg,sent:false}];
     renderMessageQueue();
     return;
   }
@@ -4405,7 +4985,7 @@ function renderMessageQueue(skippedNoPhone=0,skippedNoData=0){
   const wrap=document.getElementById('msg-queue-wrap');
   const countEl=document.getElementById('msg-queue-count');
   if(!messageQueue.length){
-    wrap.innerHTML='<div class="empty-state"><div class="empty-state-txt">لا توجد رسائل جاهزة بعد — اضبط الخيارات على اليمين، ثم اضغط «تجهيز الرسائل»</div></div>';
+    wrap.innerHTML='<div class="empty-state"><div class="empty-state-txt">لا توجد رسائل جاهزة بعد — اضبط الخيارات أعلاه، ثم اضغط «تجهيز الرسائل»</div></div>';
     countEl.textContent='';
     document.getElementById('msg-sendall-btn').style.display='none';
     return;
@@ -4527,13 +5107,18 @@ function listenSupervisorMessages(teacherUid){
       mergeAndRender();
     },e=>console.warn('supervisorMsgs broadcast err',e));
 
-  unsubSupervisorMsgs=[unsub1,unsub2];
+  const unsub3=db.collection('appMessages').where('fromId','==',teacherUid)
+    .onSnapshot(snap=>{ mySentMessages=snap.docs.map(d=>({id:d.id,...d.data()})); renderSentMessages(); },e=>console.warn('sentMsgs err',e));
+
+  unsubSupervisorMsgs=[unsub1,unsub2,unsub3];
 }
 
 function renderSupervisorMessages(){
+  populateSupReplyTargets();
   const wrap=document.getElementById('supMsgList');
   const countEl=document.getElementById('supMsgCount');
   const navBadge=document.getElementById('sb-messages-count');
+  renderTeacherBell();
   if(!wrap) return;
   const unreadCount=incomingSupervisorMessages.filter(m=>!m.read).length;
   if(countEl) countEl.textContent=incomingSupervisorMessages.length?`(${incomingSupervisorMessages.length}${unreadCount?` · ${unreadCount} غير مقروءة`:''})`:'';
@@ -4547,16 +5132,127 @@ function renderSupervisorMessages(){
   }
   wrap.innerHTML=incomingSupervisorMessages.map(m=>{
     const time=m.createdAt?.toDate?m.createdAt.toDate().toLocaleString('ar',{hour:'2-digit',minute:'2-digit',day:'numeric',month:'short'}):'';
-    return `<div class="student-row" style="align-items:flex-start;cursor:pointer;${m.read?'':'background:rgba(230,57,70,.05);'}" onclick="markSupMsgRead('${m.id}')">
-      <div class="st-avatar" style="background:${m.read?'#e8f5ee':'#fde8e8'};">${m.read?'📨':'🔴'}</div>
-      <div class="st-info">
-        <div class="st-name">${m.fromName||'المشرف'}</div>
-        <div class="st-meta" style="white-space:pre-wrap;">${m.text||''}</div>
-      </div>
-      <div class="sent-time" style="font-size:11px;color:var(--txl);flex-shrink:0;">${time}</div>
+    return `<div class="np-item ${m.read?'':'unread'}" onclick="markSupMsgRead('${m.id}')"><span class="np-dot"></span>
+      <div style="flex:1;min-width:0;"><div class="np-from">${certEsc(m.fromName||'المشرف')}</div><div class="np-text">${certEsc(m.text||'')}</div><div class="np-time">${time}</div></div>
+      <button class="np-reply" onclick="event.stopPropagation();replyToSupMsg('${m.id}')">↩ رد</button>
     </div>`;
   }).join('');
 }
+function markAllSupMsgsRead(){ (incomingSupervisorMessages||[]).filter(m=>!m.read).forEach(m=>markSupMsgRead(m.id)); }
+
+// المرسلة: رسائل أرسلها هذا المحفّظ داخل الموقع
+let mySentMessages=[];
+function renderSentMessages(){
+  const el=document.getElementById('supSentList'); if(!el) return;
+  const list=[...mySentMessages].sort((a,b)=>(b.createdAt?.toMillis?b.createdAt.toMillis():0)-(a.createdAt?.toMillis?a.createdAt.toMillis():0)).slice(0,40);
+  const c=document.getElementById('supSentCount'); if(c) c.textContent=list.length?`(${list.length})`:'';
+  if(!list.length){ el.innerHTML='<div class="empty-state"><div class="empty-state-txt">لا توجد رسائل مرسلة</div></div>'; return; }
+  el.innerHTML=list.map(m=>{
+    const to=m.toRole==='admin'?'المشرف':(m.toRole==='fieldSupervisor'?('المشرف الميداني'+((_myFs&&_myFs.id===m.toId&&_myFs.name)?' — '+_myFs.name:'')):(m.toRole==='student'?'طالب':'—'));
+    const time=m.createdAt?.toDate?m.createdAt.toDate().toLocaleString('ar',{hour:'2-digit',minute:'2-digit',day:'numeric',month:'short'}):'';
+    return `<div class="np-item"><span class="np-dot" style="background:#cfd8d2;"></span><div style="flex:1;min-width:0;"><div class="np-from">إلى: ${certEsc(to)}</div><div class="np-text">${certEsc(m.text||'')}</div><div class="np-time">${time}</div></div></div>`;
+  }).join('');
+}
+
+// ── مراسلة المشرف الميداني / المدير من المحفّظ ──
+let _myFs=null; // {id,name}
+async function loadMyFieldSupervisor(){
+  if(_myFs!==null) return _myFs;
+  _myFs={id:'',name:'',phone:''};
+  try{
+    const ud=await db.collection('userdata').doc(currentUser.uid).get();
+    const id=ud.exists?(ud.data().fieldSupervisorId||''):'';
+    if(id){
+      const u=await db.collection('users').doc(id).get();
+      _myFs={id,name:u.exists?(u.data().name||''):'',phone:u.exists?(u.data().phone||''):''};
+    }
+  }catch(e){ console.warn('loadMyFieldSupervisor',e); }
+  return _myFs;
+}
+async function populateSupReplyTargets(){
+  const sel=document.getElementById('supReplyTo'); if(!sel) return;
+  const fs=await loadMyFieldSupervisor(), cur=sel.value;
+  sel.innerHTML=(fs.id?`<option value="fs">المشرف الميداني${fs.name?' — '+certEsc(fs.name):''}</option>`:'')+'<option value="admin">المشرف</option>';
+  if(cur&&[...sel.options].some(o=>o.value===cur)) sel.value=cur;
+}
+async function replyToSupMsg(id){
+  const m=incomingSupervisorMessages.find(x=>x.id===id);
+  await populateSupReplyTargets();
+  const sel=document.getElementById('supReplyTo');
+  if(m&&m.fromRole==='fieldSupervisor'&&[...sel.options].some(o=>o.value==='fs')) sel.value='fs';
+  else if(m) sel.value='admin';
+  const ta=document.getElementById('supReplyBody'); ta.scrollIntoView({behavior:'smooth',block:'center'}); ta.focus();
+}
+async function sendSupReply(){
+  const ta=document.getElementById('supReplyBody'), raw=ta.value.trim();
+  if(!raw){ toast('⚠️ اكتب نص الرسالة أولاً','error'); return; }
+  const to=document.getElementById('supReplyTo').value, fs=await loadMyFieldSupervisor();
+  let toRole='admin', toId=null;
+  if(to==='fs'){
+    if(!fs.id){ toast('⚠️ لا يوجد مشرف ميداني مسند إليك','error'); return; }
+    toRole='fieldSupervisor'; toId=fs.id;
+  }
+  const btn=document.getElementById('supReplyBtn'); btn.disabled=true;
+  sendAppNotification({toRole,toId,text:raw},ok=>{
+    btn.disabled=false;
+    if(ok){ ta.value=''; toast('✅ تم إرسال الرسالة'); }
+  });
+}
+
+// ── الجرس: الرسائل الواردة من المشرف / المدير ──
+// عناصر الجرس: الرسائل الواردة + نتائج الاختبارات التي رصدها مختبر الجودة (تبقى حتى يطّلع عليها المحفّظ)
+let examNotifs=[];
+const _examNotifSeen=new Set();
+function bellExamText(n){
+  const typeLabel={scattered:'متفرّق',combined:'مجتمع'};
+  return `الطالب ${n.studentName||''}: ${n.totalScore}% — ${n.passed?'ناجح ✓':'لم ينجح ✕'}${n.juzNum?` (الجزء ${n.juzNum} ${typeLabel[n.type_exam]||''})`:''}${n.examinerName?` — المختبر: ${n.examinerName}`:''}`;
+}
+function bellItems(){
+  const ms=t=>t&&t.toMillis?t.toMillis():0;
+  const msgs=(incomingSupervisorMessages||[]).map(m=>({kind:'msg',id:m.id,read:!!m.read,from:m.fromName||'المشرف',text:m.text||'',ts:ms(m.createdAt),time:m.createdAt}));
+  const ex=examNotifs.map(n=>({kind:'exam',id:n.id,read:false,from:'🔬 نتيجة اختبار جودة',text:bellExamText(n),ts:ms(n.createdAt),time:n.createdAt}));
+  return [...msgs,...ex].sort((x,y)=>y.ts-x.ts);
+}
+function renderTeacherBell(){
+  const cnt=document.getElementById('tbBellCount'), panel=document.getElementById('notifPanel');
+  if(!cnt||!panel) return;
+  const all=bellItems(), unread=all.filter(m=>!m.read).length;
+  if(unread){ cnt.style.display='flex'; cnt.textContent=unread>99?'99+':unread; } else cnt.style.display='none';
+  if(!panel.classList.contains('open')) return;
+  const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const rows=all.slice(0,30).map(m=>{
+    const time=m.time&&m.time.toDate?m.time.toDate().toLocaleString('ar',{hour:'2-digit',minute:'2-digit',day:'numeric',month:'short'}):'';
+    return `<div class="np-item ${m.read?'':'unread'}" data-kind="${m.kind}" data-id="${esc(m.id)}"><span class="np-dot"></span><div style="flex:1;min-width:0;"><div class="np-from">${esc(m.from)}</div><div class="np-text">${esc(m.text)}</div><div class="np-time">${time}</div></div></div>`;
+  }).join('');
+  panel.innerHTML=`<div class="np-head"><span>🔔 الإشعارات${unread?` (${unread})`:''}</span>${unread?'<a id="npReadAll">تعليم الكل كمقروء</a>':''}</div>
+    <div class="np-list">${rows||'<div class="np-empty">لا توجد إشعارات 🎉</div>'}</div>
+    <div class="np-foot"><a id="npGoMsgs">فتح صفحة الرسائل</a></div>`;
+  const g=document.getElementById('npGoMsgs'); if(g) g.onclick=()=>{ closeNotifPanel(); sw('messages'); };
+  const ra=document.getElementById('npReadAll'); if(ra) ra.onclick=e=>{ e.stopPropagation(); markAllBellRead(); };
+  panel.querySelectorAll('.np-item').forEach(el=>el.onclick=()=>{
+    closeNotifPanel();
+    if(el.dataset.kind==='exam'){ markExamNotifRead(el.dataset.id); sw('exams'); }
+    else { markSupMsgRead(el.dataset.id); sw('messages'); }
+  });
+}
+function markExamNotifRead(id){
+  examNotifs=examNotifs.filter(n=>n.id!==id); renderTeacherBell();
+  db.collection('notifications').doc(id).update({read:true}).catch(e=>console.warn('notif read err',e));
+}
+function markAllBellRead(){
+  (incomingSupervisorMessages||[]).filter(m=>!m.read).forEach(m=>markSupMsgRead(m.id));
+  [...examNotifs].forEach(n=>markExamNotifRead(n.id));
+}
+function toggleNotifPanel(ev){
+  if(ev) ev.stopPropagation();
+  const p=document.getElementById('notifPanel'); if(!p) return;
+  p.classList.toggle('open'); renderTeacherBell();
+}
+function closeNotifPanel(){ const p=document.getElementById('notifPanel'); if(p) p.classList.remove('open'); }
+document.addEventListener('click',e=>{
+  const p=document.getElementById('notifPanel');
+  if(p&&p.classList.contains('open')&&!p.contains(e.target)) closeNotifPanel();
+});
 
 function markSupMsgRead(id){
   const m=incomingSupervisorMessages.find(x=>x.id===id);
@@ -4565,11 +5261,11 @@ function markSupMsgRead(id){
 }
 
 // إرسال إشعار داخل الموقع (يُخزَّن في Firestore ويظهر لدى المستقبِل داخل النظام مباشرة)
-function sendAppNotification({toRole,toId,text},onDone){
+function sendAppNotification({toRole,toId,text,kind},onDone){
   db.collection('appMessages').add({
     fromRole:'teacher', fromId:currentUser.uid, fromName:window._teacherName||'المحفّظ',
     toRole, toId: toId||null,
-    text,
+    text, kind: kind||'message',
     createdAt: firebase.firestore.FieldValue.serverTimestamp(),
     read:false
   }).then(()=>{ if(onDone) onDone(true); })
@@ -4582,12 +5278,12 @@ function sendQueueItem(i){
 
   if(m.toSupervisor){
     if(channel==='app'){
-      sendAppNotification({toRole:'admin',toId:null,text:m.message},ok=>{
-        if(ok){ m.sent=true; renderMessageQueue(); toast('✅ تم إرسال الرسالة إلى المشرف داخل الموقع'); }
+      sendAppNotification({toRole:m.supRole||'admin',toId:m.supId||null,text:m.message},ok=>{
+        if(ok){ m.sent=true; renderMessageQueue(); toast(`✅ تم إرسال الرسالة إلى ${m.supLabel||'المشرف'} داخل الموقع`); }
       });
       return;
     }
-    if(!m.phone){ toast('⚠️ المشرف لم يسجّل رقم جوال — استخدم قناة «داخل الموقع» بدلاً من ذلك','error'); return; }
+    if(!m.phone){ toast(`⚠️ ${m.supLabel||'المشرف'} لم يسجّل رقم جوال — استخدم قناة «داخل الموقع» بدلاً من ذلك`,'error'); return; }
     if(channel==='sms') openSms(m.phone,m.message);
     else openWhatsApp(m.phone,m.message);
     m.sent=true;
@@ -5081,29 +5777,26 @@ async function previewDailyEvalReport(){
 // ════════════════════════════════════════
 let unsubNotif=null;
 function listenForExamNotifications(){
-  if(!currentUser) return;
+  if(!currentUser||unsubNotif) return;
   unsubNotif=db.collection('notifications')
     .where('targetTeacherId','==',currentUser.uid)
     .where('read','==',false)
     .onSnapshot(snap=>{
-      snap.docs.forEach(doc=>{
-        const n=doc.data();
-        if(n.type==='examResult'){
-          const typeLabel={scattered:'متفرّق',combined:'مجتمع'};
-          const msg=`🔬 نتيجة اختبار الطالب ${n.studentName}: ${n.totalScore}% — ${n.passed?'ناجح ✓':'لم ينجح ✕'} (الجزء ${n.juzNum} ${typeLabel[n.type_exam]||''})`;
-          toast(msg);
-          // Mark as read
-          doc.ref.update({read:true}).catch(()=>{});
-          // Also update the exam record in local data
-          const exIdx=exams.findIndex(e=>e.studentId===n.studentId&&e.status==='pending');
-          if(exIdx>=0){
-            exams[exIdx].status=n.passed?'passed':'failed';
-            exams[exIdx].score=n.totalScore+'%';
-            renderExamsList();
-            updateDashExamStat();
-          }
+      examNotifs=snap.docs.map(d=>({id:d.id,...d.data()})).filter(n=>n.type==='examResult');
+      examNotifs.forEach(n=>{
+        if(_examNotifSeen.has(n.id)) return;
+        _examNotifSeen.add(n.id);
+        toast('🔬 نتيجة اختبار '+bellExamText(n));
+        // تحديث سجل الاختبار محلياً
+        const exIdx=exams.findIndex(e=>e.studentId===n.studentId&&e.status==='pending');
+        if(exIdx>=0){
+          exams[exIdx].status=n.passed?'passed':'failed';
+          exams[exIdx].score=n.totalScore+'%';
+          renderExamsList();
+          updateDashExamStat();
         }
       });
+      renderTeacherBell();
     },()=>{});
 }
 

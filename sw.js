@@ -3,7 +3,7 @@
 // الصفحة مغلقة تماماً (أندرويد/كروم فقط). المنطق الكامل في sync-shared.js
 importScripts('sync-shared.js');
 
-const CACHE = 'noor-v-20261115-sync-notifs';
+const CACHE = 'noor-v-20261211-grid-bell';
 
 // كل ملفات واجهة التطبيق التي يجب أن تعمل بدون إنترنت
 const ASSETS = [

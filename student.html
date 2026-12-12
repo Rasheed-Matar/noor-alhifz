@@ -55,13 +55,40 @@ body.page-exit{animation:pageExit .25s ease forwards;}
 .hdr-btn:hover{background:rgba(255,255,255,.25);}
 
 /* NAV TABS */
-.nav{background:#fff;border-bottom:2px solid var(--border);display:flex;overflow-x:auto;scrollbar-width:none;position:sticky;top:60px;z-index:90;}
-.nav::-webkit-scrollbar{display:none;}
-.nav-btn{flex-shrink:0;padding:12px 16px;font-family:'Tajawal',sans-serif;font-size:13px;font-weight:500;color:var(--txm);background:none;border:none;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px;transition:all .2s;white-space:nowrap;display:flex;align-items:center;gap:6px;}
-.nav-btn.active{color:var(--em);border-bottom-color:var(--em);font-weight:700;}
-.nav-btn svg{width:16px;height:16px;}
-.nav-btn{position:relative;}
-.nav-badge{position:absolute;top:4px;left:8px;background:var(--red);color:#fff;font-size:9px;font-weight:700;padding:1px 5px;border-radius:10px;min-width:15px;text-align:center;line-height:1.4;}
+.nav{position:fixed;top:60px;right:0;bottom:0;width:230px;background:#fff;border-left:1px solid var(--border);display:flex;flex-direction:column;padding:12px 10px;overflow-y:auto;z-index:150;}
+.nav-lbl{font-size:11px;font-weight:700;color:#9aa89e;padding:4px 10px 6px;}
+.nav-btn{position:relative;width:100%;flex-shrink:0;padding:11px 12px;font-family:'Tajawal',sans-serif;font-size:14px;font-weight:500;color:var(--txm);background:none;border:none;border-radius:10px;cursor:pointer;margin:2px 0;transition:all .2s;white-space:nowrap;display:flex;align-items:center;gap:10px;text-align:right;}
+.nav-btn:hover{background:#f1f7f3;color:var(--em);}
+.nav-btn.active{background:var(--em);color:#fff;font-weight:700;}
+.nav-btn svg{width:18px;height:18px;flex-shrink:0;}
+.nav-badge{margin-right:auto;background:var(--red);color:#fff;font-size:10px;font-weight:700;padding:1px 6px;border-radius:10px;min-width:18px;text-align:center;line-height:1.4;}
+.nav-logout{margin-top:auto;border-top:1px solid #eee;border-radius:0 0 10px 10px;color:#b3262f;padding-top:14px;}
+.nav-logout:hover{background:#fdeeee;color:#b3262f;}
+body{padding-right:230px;}
+.menu-btn{display:none;width:38px;height:38px;border-radius:9px;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);color:#fff;font-size:19px;cursor:pointer;align-items:center;justify-content:center;flex-shrink:0;font-family:inherit;}
+.nav-overlay{display:none;position:fixed;inset:0;top:60px;background:rgba(0,0,0,.4);z-index:240;}
+.nav-overlay.show{display:block;}
+@media(max-width:900px){
+  body{padding-right:0;}
+  .menu-btn{display:flex;}
+  .nav{transform:translateX(105%);transition:transform .25s;z-index:250;box-shadow:-6px 0 24px rgba(0,0,0,.2);}
+  .nav.open{transform:none;}
+}
+.hdr-bell{position:relative;width:38px;height:38px;padding:0;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.hdr-bell-count{position:absolute;top:-5px;left:-5px;min-width:17px;height:17px;padding:0 4px;background:#e63946;color:#fff;border-radius:9px;font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center;border:2px solid var(--em3);box-sizing:content-box;line-height:1;}
+.notif-panel{position:fixed;top:64px;left:12px;width:min(380px,calc(100vw - 24px));max-height:70vh;background:#fff;color:#1a2a1f;border-radius:14px;box-shadow:0 12px 40px rgba(0,0,0,.25);z-index:3000;display:none;flex-direction:column;overflow:hidden;border:1px solid #e3ebe5}
+.notif-panel.open{display:flex}
+.np-head{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-bottom:1px solid #eef2ee;font-weight:800;font-size:14px}
+.np-list{overflow-y:auto;flex:1}
+.np-item{display:flex;gap:10px;padding:11px 14px;border-bottom:1px solid #f1f4f1;cursor:pointer;align-items:flex-start}
+.np-item:hover{background:#f6faf7}
+.np-dot{width:8px;height:8px;border-radius:50%;background:#e63946;margin-top:6px;flex-shrink:0}
+.np-from{font-size:12px;font-weight:800;color:#1b6b4a}
+.np-text{font-size:13px;line-height:1.55;word-break:break-word;white-space:pre-wrap}
+.np-time{font-size:11px;color:#8a9a8a;margin-top:2px}
+.np-empty{padding:28px 14px;text-align:center;color:#8a9a8a;font-size:13px}
+.np-foot{padding:10px 14px;border-top:1px solid #eef2ee;background:#f8fbf9;font-size:12.5px}
+.np-foot a{color:#1b6b4a;font-weight:800;cursor:pointer}
 
 /* MAIN */
 .main{padding:16px;max-width:700px;margin:0 auto;}
@@ -496,6 +523,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 
 <!-- HEADER -->
 <div class="hdr">
+  <button class="menu-btn" onclick="toggleNav()" aria-label="القائمة">☰</button>
   <div class="hdr-avatar" id="hdrAvatar">ط</div>
   <div class="hdr-info">
     <div class="hdr-name" id="hdrName">الطالب</div>
@@ -505,14 +533,15 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 014-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 01-4 4H3"/></svg>
     تبديل
   </button>
-  <button class="hdr-btn" onclick="doLogout()">
-    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
-    خروج
+  <button class="hdr-btn hdr-bell" id="stBellBtn" onclick="toggleStBell(event)" aria-label="الإشعارات">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>
+    <span class="hdr-bell-count" id="stBellCount" style="display:none;">0</span>
   </button>
 </div>
 
 <!-- NAV -->
-<div class="nav">
+<div class="nav" id="stNav">
+  <div class="nav-lbl">القائمة</div>
   <button class="nav-btn active" onclick="sw('dash')" id="nb-dash">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
     لوحتي
@@ -542,7 +571,13 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     الرسائل
     <span class="nav-badge" id="msgNavBadge" style="display:none;">0</span>
   </button>
+  <button class="nav-btn nav-logout" onclick="doLogout()">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+    تسجيل الخروج
+  </button>
 </div>
+<div class="nav-overlay" id="navOverlay" onclick="toggleNav()"></div>
+<div class="notif-panel" id="notifPanel"></div>
 
 <div class="main">
 
@@ -1060,7 +1095,11 @@ function sw(tab){
   if(tab==='cert') renderCertTab();
   if(tab==='rank') renderRank();
   if(tab==='messages') renderMsgLists();
+  closeNav();
+  window.scrollTo(0,0);
 }
+function toggleNav(){ document.getElementById('stNav').classList.toggle('open'); document.getElementById('navOverlay').classList.toggle('show'); }
+function closeNav(){ const n=document.getElementById('stNav'); if(n) n.classList.remove('open'); const o=document.getElementById('navOverlay'); if(o) o.classList.remove('show'); }
 
 // ════════════════════════════════════════
 //  AUTH
@@ -1459,7 +1498,61 @@ function msgRecipientLabel(m){
   return '—';
 }
 
+function stEsc(v){ return String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function stReadKey(){ return 'stBellRead_'+(myStudentId||'x'); }
+function stReadSet(){ try{ return new Set(JSON.parse(localStorage.getItem(stReadKey())||'[]')); }catch(e){ return new Set(); } }
+function stMarkRead(ids){ try{ const set=stReadSet(); ids.forEach(i=>set.add(i)); localStorage.setItem(stReadKey(),JSON.stringify([...set].slice(-300))); }catch(e){} }
+function stEntTxt(arr){ return (arr||[]).map(e=>`${e.surah} (${e.from}–${e.to})${e.score?' — '+e.score:''}`).join('، '); }
+function stBellItems(){
+  const out=[], since=Date.now()-14*86400000, read=stReadSet();
+  (incomingStudentMessages||[]).forEach(m=>{
+    if(m.read) return;
+    out.push({id:'m:'+m.id,kind:'msg',ts:m.createdAt&&m.createdAt.toMillis?m.createdAt.toMillis():Date.now(),icon:'📨',title:msgSenderLabel(m),text:m.text||'',time:msgTimeStr(m),msgId:m.id});
+  });
+  (myExamResults||[]).forEach(r=>{
+    const ts=new Date(r.examDate).getTime(); if(!(ts>=since)) return;
+    const id='e:'+(r.nominationId||r.id||r.examDate);
+    const jz=r.juzNum?` (الجزء ${r.juzNum})`:'';
+    out.push({id,kind:'exam',ts,icon:r.passed?'🎓':'📝',title:r.passed?'نتيجة اختبارك: ناجح ✓':'نتيجة اختبارك',text:`حصلت على ${r.totalScore}%${jz}${r.passed?' — يمكنك الآن سحب شهادتك من «إفادتي»':' — لم تجتز الاختبار هذه المرة، وفقك الله'}`,time:new Date(ts).toLocaleDateString('ar',{day:'numeric',month:'short'}),go:r.passed?'cert':'exams'});
+  });
+  (teacherData.sessions||[]).filter(x=>x.studentId===myStudentId).forEach(x=>{
+    const ts=new Date(x.updatedAt||x.createdAt||x.date).getTime(); if(!(ts>=since)) return;
+    const h=stEntTxt(x.hifz), mu=stEntTxt(x.murajaa); if(!h&&!mu) return;
+    out.push({id:'s:'+x.id+':'+ts,kind:'sess',ts,icon:'📖',title:'تم رصد تسميعك',text:[h?'الحفظ: '+h:'',mu?'المراجعة: '+mu:''].filter(Boolean).join('\n'),time:new Date(ts).toLocaleString('ar',{hour:'2-digit',minute:'2-digit',day:'numeric',month:'short'}),go:'hifz'});
+  });
+  const hw=(teacherData.homework||{})[myStudentId];
+  if(hw){
+    const ts=new Date(hw.updatedAt||hw.createdAt||hw.date).getTime();
+    if(ts>=since){
+      const h=stEntTxt(hw.hifz), mu=stEntTxt(hw.murajaa);
+      if(h||mu) out.push({id:'h:'+(hw.id||hw.date)+':'+ts,kind:'hw',ts,icon:'📔',title:'واجب جديد',text:[h?'الحفظ: '+h:'',mu?'المراجعة: '+mu:''].filter(Boolean).join('\n'),time:new Date(ts).toLocaleString('ar',{hour:'2-digit',minute:'2-digit',day:'numeric',month:'short'}),go:'dash'});
+    }
+  }
+  return out.filter(x=>x.kind==='msg'||!read.has(x.id)).sort((a,b)=>b.ts-a.ts);
+}
+function renderStBell(){
+  const cnt=document.getElementById('stBellCount'), panel=document.getElementById('notifPanel');
+  if(!cnt||!panel) return;
+  const un=stBellItems();
+  if(un.length){ cnt.style.display='flex'; cnt.textContent=un.length>99?'99+':un.length; } else cnt.style.display='none';
+  if(!panel.classList.contains('open')) return;
+  const items=un.slice(0,30).map((m,i)=>`<div class="np-item" data-i="${i}"><span class="np-dot"></span><div style="flex:1;min-width:0;"><div class="np-from">${m.icon} ${stEsc(m.title)}</div><div class="np-text">${stEsc(m.text)}</div><div class="np-time">${stEsc(m.time)}</div></div></div>`).join('');
+  panel.innerHTML=`<div class="np-head"><span>🔔 الإشعارات${un.length?` (${un.length})`:''}</span><a id="npReadAll" style="font-size:12px;font-weight:700;color:#1b6b4a;cursor:pointer;">تعليم الكل كمقروء</a></div><div class="np-list">${items||'<div class="np-empty">لا توجد إشعارات جديدة 🎉</div>'}</div>`;
+  const shown=un.slice(0,30);
+  const ra=document.getElementById('npReadAll'); if(ra) ra.onclick=()=>{ stMarkRead(un.filter(x=>x.kind!=='msg').map(x=>x.id)); un.filter(x=>x.kind==='msg').forEach(x=>markMsgRead(x.msgId)); renderStBell(); };
+  panel.querySelectorAll('.np-item').forEach(el=>el.onclick=()=>{
+    const m=shown[+el.dataset.i]; if(!m) return;
+    closeStBell();
+    if(m.kind==='msg'){ markMsgRead(m.msgId); sw('messages'); } else { stMarkRead([m.id]); sw(m.go); }
+    renderStBell();
+  });
+}
+function toggleStBell(ev){ if(ev) ev.stopPropagation(); const p=document.getElementById('notifPanel'); p.classList.toggle('open'); renderStBell(); }
+function closeStBell(){ const p=document.getElementById('notifPanel'); if(p) p.classList.remove('open'); }
+document.addEventListener('click',e=>{ const p=document.getElementById('notifPanel'); if(p&&p.classList.contains('open')&&!p.contains(e.target)) closeStBell(); });
+
 function renderMsgLists(){
+  try{ renderStBell(); }catch(e){}
   // صندوق الوارد
   const inboxEl = document.getElementById('msgInboxList');
   const unreadCount = incomingStudentMessages.filter(m=>!m.read).length;
@@ -1514,6 +1607,7 @@ function markMsgRead(id){
 // ════════════════════════════════════════
 function renderAll(){
   renderDash();
+  try{ renderStBell(); }catch(e){}
   const activeTab = document.querySelector('.nav-btn.active')?.id?.replace('nb-','');
   if(activeTab==='att') renderAttendance();
   if(activeTab==='hifz') renderHifz();

@@ -459,6 +459,20 @@ select.form-input{cursor:pointer;}
 .cert-zoom-level{color:#f2ede1;font-family:'Tajawal',sans-serif;font-size:13px;min-width:50px;text-align:center;}
 .cert-zoom-viewport{flex:1;overflow:auto;display:flex;align-items:center;justify-content:center;padding:36px;}
 .cert-zoom-stage{transition:transform .32s cubic-bezier(.22,.68,0,1.2);transform-origin:center center;flex-shrink:0;}
+
+.staff-dist{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;padding:14px 18px 18px;}
+.sd-box{background:#fbfcfa;border:1px solid var(--border);border-radius:12px;padding:10px 12px;min-width:0;}
+.sd-box.pool{background:#fffaf0;border-color:#f0dfb8;}
+.sd-title{display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:800;font-size:13.5px;margin-bottom:8px;}
+.sd-title small{font-weight:600;color:#7b7a68;}
+.sd-row{display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid #eef2ee;font-size:12.5px;}
+.sd-row:first-of-type{border-top:none;}
+.sd-row .sd-nm{flex:1;min-width:0;}
+.sd-row .sd-nm b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.sd-row .sd-nm span{color:#8a9a8a;font-size:11px;}
+.sd-row select,.sd-act select{padding:4px 6px;border-radius:8px;border:1.5px solid var(--border);font-family:inherit;font-size:11.5px;max-width:130px;}
+.sd-act{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;align-items:center;}
+.sd-empty{color:#9aa;font-size:12px;padding:8px 0;}
 </style>
 </head>
 <body>
@@ -510,7 +524,7 @@ select.form-input{cursor:pointer;}
       </button>
       <button class="nav-item" id="nav-requests" onclick="showPage('requests')">
         <svg class="nav-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8h1a4 4 0 010 8h-1"/><path d="M2 8h16v9a4 4 0 01-4 4H6a4 4 0 01-4-4V8z"/></svg>
-        طلبات التسجيل
+        طلبات استعادة كلمة المرور
         <span class="nav-badge red" id="navReqBadge" style="display:none;">0</span>
       </button>
     </div>
@@ -520,6 +534,10 @@ select.form-input{cursor:pointer;}
       <button class="nav-item" id="nav-teachers" onclick="showPage('teachers')">
         <svg class="nav-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
         المحفظون
+      </button>
+      <button class="nav-item" id="nav-staff" onclick="showPage('staff')">
+        <svg class="nav-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
+        المشرفون والمختبرون
       </button>
       <button class="nav-item" id="nav-students" onclick="showPage('students')">
         <svg class="nav-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg>
@@ -605,7 +623,7 @@ select.form-input{cursor:pointer;}
         <div class="stat-card coral" onclick="showPage('requests')">
           <div class="stat-icon coral"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg></div>
           <div class="stat-num" id="dStatPending">0</div>
-          <div class="stat-label">طلبات معلّقة</div>
+          <div class="stat-label">طلبات استعادة كلمة المرور</div>
         </div>
       </div>
 
@@ -646,33 +664,9 @@ select.form-input{cursor:pointer;}
     <!-- ═══ REQUESTS ═══ -->
     <div class="page-view" id="page-requests">
       <div class="page-header">
-        <div><div class="page-title">الطلبات المعلّقة</div><div class="page-subtitle">مراجعة طلبات إضافة/حذف الطلاب واستعادة كلمة المرور</div></div>
+        <div><div class="page-title">طلبات استعادة كلمة المرور</div><div class="page-subtitle">طلبات المحفّظين والمختبرين والمشرفين الميدانيين. أما طلبات إضافة/حذف الطلاب فيعتمدها المشرف الميداني</div></div>
       </div>
       <div class="card">
-        <div class="card-header">
-          <div class="card-title"><span class="card-title-dot green"></span>طلبات إضافة طلاب جدد</div>
-        </div>
-        <div class="table-wrap">
-          <table>
-            <thead><tr><th>الطالب المقترح</th><th>المحفّظ</th><th>رقم الهوية</th><th>تاريخ الميلاد</th><th>تاريخ الطلب</th><th></th></tr></thead>
-            <tbody id="addStudentRequestsTable"></tbody>
-          </table>
-        </div>
-      </div>
-
-      <div class="card" style="margin-top:20px;">
-        <div class="card-header">
-          <div class="card-title"><span class="card-title-dot red"></span>طلبات حذف الطلاب</div>
-        </div>
-        <div class="table-wrap">
-          <table>
-            <thead><tr><th>الطالب</th><th>المحفظ</th><th>سبب الحذف</th><th>تاريخ الطلب</th><th></th></tr></thead>
-            <tbody id="deleteRequestsTable"></tbody>
-          </table>
-        </div>
-      </div>
-
-      <div class="card" style="margin-top:20px;">
         <div class="card-header">
           <div class="card-title"><span class="card-title-dot gold"></span>طلبات استعادة كلمة المرور</div>
         </div>
@@ -680,6 +674,54 @@ select.form-input{cursor:pointer;}
           <table>
             <thead><tr><th>رقم الهوية</th><th>الهاتف</th><th>الاسم</th><th>الدور</th><th>تاريخ الطلب</th><th></th></tr></thead>
             <tbody id="pwResetRequestsTable"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ STAFF: المشرفون والمختبرون ═══ -->
+    <div class="page-view" id="page-staff">
+      <div class="page-header">
+        <div><div class="page-title">المشرفون والمختبرون</div><div class="page-subtitle">إضافة المشرفين الميدانيين ومختبري الجودة وتوزيع المحفّظين عليهم</div></div>
+      </div>
+      <div class="card" style="margin-bottom:16px;">
+        <div class="card-header">
+          <div class="card-title"><span class="card-title-dot green"></span>توزيع المحفّظين على المشرفين</div>
+        </div>
+        <div style="padding:6px 18px 0;font-size:12px;color:var(--ink2);">حدّد المحفّظين غير المسنَدين ثم اختر المشرف واضغط «إسناد». ولنقل محفّظ من مشرف لآخر استخدم القائمة بجانب اسمه. ولكل مشرف اختر مختبر الجودة المسؤول عنه.</div>
+        <div id="staffDist" class="staff-dist"></div>
+      </div>
+
+      <!-- Field supervisors management -->
+      <div class="card" style="margin-bottom:16px;">
+        <div class="card-header">
+          <div class="card-title"><span class="card-title-dot gold"></span>المشرفون الميدانيون</div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;"><button class="card-action" onclick="openImportStaffModal()">⬆️ استيراد من إكسل</button><button class="card-action" onclick="om('modal-add-field-supervisor')">+ إضافة مشرف ميداني</button></div>
+        </div>
+        <div style="padding:10px 18px 0;font-size:12px;color:var(--ink2);">
+          كل مشرف ميداني مسؤول عن مجموعة من المحفّظين تحدّدها أنت من لوحة التوزيع أعلاه (أو من قائمة "المشرف الميداني" في جدول المحفّظين). يتابع المشرف الميداني حضور محفّظيه وإنجاز حلقاتهم ونتائج اختباراتهم، ويدير طلابهم — وتصلك إشعارات بأي حضور/غياب أو إضافة/حذف طالب يسجّله.
+          حدّد أيضاً "مختبر الجودة المسؤول" عن كل مشرف ميداني من القائمة المنسدلة في الجدول أدناه، ليقتصر عمل ذلك المختبر على اختبار الطلاب التابعين لمحفّظي هذا المشرف فقط — والمختبر غير المربوط بأي مشرف ميداني بعد لن يرى أي محفّظين في صفحته حتى تربطه.
+          كذلك حدّد "قالب الشهادات" لكل مشرف ميداني: أي قالب (جهة مُصدِرة) تُستخدم تلقائياً لكل شهادة تخص طلاب محفّظي هذا المشرف تحديداً — سواء صدرت من صفحتك أو من صفحة المحفّظ أو صفحة الطالب نفسه، فيختلف الإصدار من مشرف لآخر تلقائياً دون تدخّل يدوي في كل مرة.
+          وحدّد أيضاً "اسم التوقيع على الشهادات" لكل مشرف ميداني: هو الاسم الذي سيظهر موقّعاً في خانة "المشرف الميداني" على شهادات طلاب محفّظيه (افتراضياً اسمه المسجّل، ويمكنك تعديله إن أردت اسماً مختلفاً للتوقيع).
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>الاسم</th><th>رقم الهوية</th><th>الجوال</th><th>عدد المحفّظين التابعين</th><th>مختبر الجودة المسؤول</th><th>قالب الشهادات</th><th>اسم التوقيع على الشهادات</th><th></th></tr></thead>
+            <tbody id="fieldSupervisorsTable"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Examiners management -->
+      <div class="card" style="margin-bottom:16px;">
+        <div class="card-header">
+          <div class="card-title">مختبرو الجودة</div>
+          <button class="card-action" onclick="om('modal-add-examiner')">+ إضافة مختبر</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>الاسم</th><th>رقم الهوية</th><th>الجوال</th><th>الحالة</th><th></th></tr></thead>
+            <tbody id="examinersTable"></tbody>
           </table>
         </div>
       </div>
@@ -701,26 +743,6 @@ select.form-input{cursor:pointer;}
           تقرير المحفّظين
         </button>
         <button class="btn-save" style="flex:none;padding:10px 18px;" onclick="openAddTeacher()">+ إضافة محفّظ جديد</button>
-      </div>
-
-      <!-- Field supervisors management -->
-      <div class="card" style="margin-bottom:16px;">
-        <div class="card-header">
-          <div class="card-title"><span class="card-title-dot gold"></span>المشرفون الميدانيون</div>
-          <button class="card-action" onclick="om('modal-add-field-supervisor')">+ إضافة مشرف ميداني</button>
-        </div>
-        <div style="padding:10px 18px 0;font-size:12px;color:var(--ink2);">
-          كل مشرف ميداني مسؤول عن مجموعة من المحفّظين تحدّدها أنت من قائمة "المشرف الميداني" في جدول المحفّظين أدناه. يتابع المشرف الميداني حضور محفّظيه وإنجاز حلقاتهم ونتائج اختباراتهم، ويدير طلابهم — وتصلك إشعارات بأي حضور/غياب أو إضافة/حذف طالب يسجّله.
-          حدّد أيضاً "مختبر الجودة المسؤول" عن كل مشرف ميداني من القائمة المنسدلة في الجدول أدناه، ليقتصر عمل ذلك المختبر على اختبار الطلاب التابعين لمحفّظي هذا المشرف فقط — والمختبر غير المربوط بأي مشرف ميداني بعد لن يرى أي محفّظين في صفحته حتى تربطه.
-          كذلك حدّد "قالب الشهادات" لكل مشرف ميداني: أي قالب (جهة مُصدِرة) تُستخدم تلقائياً لكل شهادة تخص طلاب محفّظي هذا المشرف تحديداً — سواء صدرت من صفحتك أو من صفحة المحفّظ أو صفحة الطالب نفسه، فيختلف الإصدار من مشرف لآخر تلقائياً دون تدخّل يدوي في كل مرة.
-          وحدّد أيضاً "اسم التوقيع على الشهادات" لكل مشرف ميداني: هو الاسم الذي سيظهر موقّعاً في خانة "المشرف الميداني" على شهادات طلاب محفّظيه (افتراضياً اسمه المسجّل، ويمكنك تعديله إن أردت اسماً مختلفاً للتوقيع).
-        </div>
-        <div class="table-wrap">
-          <table>
-            <thead><tr><th>الاسم</th><th>رقم الهوية</th><th>الجوال</th><th>عدد المحفّظين التابعين</th><th>مختبر الجودة المسؤول</th><th>قالب الشهادات</th><th>اسم التوقيع على الشهادات</th><th></th></tr></thead>
-            <tbody id="fieldSupervisorsTable"></tbody>
-          </table>
-        </div>
       </div>
 
       <div class="card">
@@ -849,6 +871,7 @@ select.form-input{cursor:pointer;}
           <div class="msg-tabs">
             <button class="msg-tab active" onclick="setMsgTarget(this,'teachers')">👨‍🏫 كل المحفظين</button>
             <button class="msg-tab" onclick="setMsgTarget(this,'parents')">👨‍👦 كل أولياء الأمور</button>
+            <button class="msg-tab" onclick="setMsgTarget(this,'staff')">🧭 كل المشرفين والمختبرين</button>
             <button class="msg-tab" onclick="setMsgTarget(this,'one')">👤 شخص محدد</button>
           </div>
           <div id="individualSelector" style="display:none;">
@@ -978,20 +1001,6 @@ select.form-input{cursor:pointer;}
             <button class="btn-save" onclick="savePassingGrade()">💾 حفظ علامة النجاح</button>
           </div>
           <div id="passingGradeNote" style="margin-top:8px;font-size:13px;color:var(--gold3);"></div>
-        </div>
-      </div>
-
-      <!-- Examiners management -->
-      <div class="card" style="margin-bottom:16px;">
-        <div class="card-header">
-          <div class="card-title">مختبرو الجودة</div>
-          <button class="card-action" onclick="om('modal-add-examiner')">+ إضافة مختبر</button>
-        </div>
-        <div class="table-wrap">
-          <table>
-            <thead><tr><th>الاسم</th><th>رقم الهوية</th><th>الجوال</th><th>الحالة</th><th></th></tr></thead>
-            <tbody id="examinersTable"></tbody>
-          </table>
         </div>
       </div>
 
@@ -1572,6 +1581,62 @@ select.form-input{cursor:pointer;}
 </div>
 
 <!-- MODAL: Confirm -->
+<div class="modal-overlay" id="modal-import-staff">
+  <div class="modal" style="max-width:820px;">
+    <div class="modal-head">
+      <span class="modal-head-title">📥 استيراد مشرفين / مختبرين من إكسل</span>
+      <button class="modal-close" onclick="closeModal('modal-import-staff')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group" style="margin-bottom:12px;">
+        <label class="form-label">الصلاحية الافتراضية <span>*</span> <span style="color:#7a8a7a;font-weight:400;font-size:11.5px;">— تُستخدم لمن ليس له قيمة في عمود «الصلاحية» بالكشف (إن وُجد هذا العمود)</span></label>
+        <select class="form-inp-s" id="impSRole" style="max-width:260px;"><option value="fieldSupervisor">مشرف ميداني</option><option value="examiner">مختبر جودة</option></select>
+      </div>
+      <div class="pdf-filter-row">
+        <div class="form-group" style="flex:1;">
+          <label class="form-label">الكشف الأساسي (يحتوي كل بيانات المحفّظين: الاسم الرباعي، رقم الهوية، رقم الجوال، تاريخ الميلاد، مكان الميلاد، اسم الحلقة، عدد أفراد الأسرة) <span>*</span></label>
+          <label class="file-drop" id="impSMasterLabel" for="impSMasterFile">اضغط لاختيار الملف...
+            <input type="file" id="impSMasterFile" accept=".xlsx,.xls,.csv" onchange="onImportFileChosen('impSMasterFile','impSMasterLabel')">
+          </label>
+        </div>
+        <div class="form-group" style="flex:1;">
+          <label class="form-label">كشف أرقام هويات المطلوب إضافتهم <span>*</span></label>
+          <label class="file-drop" id="impSIdsLabel" for="impSIdsFile">اضغط لاختيار الملف...
+            <input type="file" id="impSIdsFile" accept=".xlsx,.xls,.csv" onchange="onImportFileChosen('impSIdsFile','impSIdsLabel')">
+          </label>
+        </div>
+      </div>
+
+      <button class="btn-save" id="impSMatchBtn" style="margin-top:4px;" onclick="processStaffImport()">🔍 مطابقة البيانات</button>
+
+      <div id="impSResultsWrap" style="display:none;margin-top:18px;">
+        <div class="import-summary">
+          <div class="import-chip" style="background:#f0faf4;border-color:#aee6c4;"><div class="n" id="impSChipReady" style="color:#1b6b4a;">0</div><div class="l">✅ جاهز للإضافة</div></div>
+          <div class="import-chip" style="background:#fffbf0;border-color:#ffc107;"><div class="n" id="impSChipExists" style="color:#b8860b;">0</div><div class="l">🟡 مسجّل مسبقاً</div></div>
+          <div class="import-chip" style="background:#eef6ff;border-color:#4a90d9;"><div class="n" id="impSChipAdd" style="color:#2a6db0;">0</div><div class="l">🔗 إضافة صلاحية</div></div>
+          <div class="import-chip" style="background:#fff5f5;border-color:#f5c6cb;"><div class="n" id="impSChipNotFound" style="color:#c0392b;">0</div><div class="l">🔴 غير موجود بالكشف الأساسي</div></div>
+          <div class="import-chip" style="background:#fff5f5;border-color:#f5c6cb;"><div class="n" id="impSChipBad" style="color:#c0392b;">0</div><div class="l">⚠️ بدون اسم</div></div>
+        </div>
+        <div class="table-wrap" style="max-height:300px;overflow-y:auto;border:1px solid var(--border);border-radius:12px;">
+          <table>
+            <thead><tr><th>#</th><th>رقم الهوية</th><th>الاسم</th><th>الصلاحية</th><th>الحالة</th><th>ملاحظة</th></tr></thead>
+            <tbody id="impSPreviewTable"></tbody>
+          </table>
+        </div>
+        <div class="import-progress" id="impSProgressText"></div>
+        <div id="impSDoneWrap" style="display:none;margin-top:16px;">
+          <div style="font-size:13px;font-weight:700;color:var(--em);margin-bottom:8px;">📲 إرسال بيانات الدخول للجدد عبر واتساب (رسالة واحدة في كل مرة):</div>
+          <div id="impSDoneList" style="display:flex;flex-direction:column;gap:6px;max-height:220px;overflow-y:auto;"></div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-save" id="impSConfirmBtn" disabled onclick="confirmStaffImport()">➕ إضافة المطابقين</button>
+      <button class="btn-cancel-modal" onclick="closeModal('modal-import-staff')">إغلاق</button>
+    </div>
+  </div>
+</div>
+
 <div class="modal-overlay" id="modal-confirm">
   <div class="modal" style="max-width:380px;">
     <div class="modal-head"><span class="modal-head-title" id="confirmTitle">تأكيد</span><button class="modal-close" onclick="closeModal('modal-confirm')">✕</button></div>
@@ -1963,6 +2028,7 @@ function renderEverything(){
   renderIndividualSelect();
   renderStats();
   renderTeacherAttendance();
+  renderStaffDistribution();
 }
 
 // يجلب كل المستخدمين الذين يملكون صلاحية معيّنة، سواء كانت الصلاحية الأساسية القديمة (role)
@@ -2727,6 +2793,11 @@ function showPage(page){
   if(page==='teachers'){
     renderFieldSupervisors();
   }
+  if(page==='staff'){
+    renderFieldSupervisors();
+    renderExaminers();
+    renderStaffDistribution();
+  }
   if(page==='stats'){
     buildMonDateOptions();
     refreshDailyMonitoring(monSelectedDate);
@@ -2753,7 +2824,7 @@ function renderDashboard(){
   document.getElementById('dStatTeachers').textContent=teachers.length;
   document.getElementById('dStatStudents').textContent=allStudents.length;
   document.getElementById('dStatSessions').textContent=weekSessions;
-  document.getElementById('dStatPending').textContent=pendingDeletes.length+pendingAdds.length;
+  document.getElementById('dStatPending').textContent=pwResetRequests.length;
 
   const navDot=document.getElementById('navNotifDot');
   const reqBadge=document.getElementById('navReqBadge');
@@ -2761,7 +2832,7 @@ function renderDashboard(){
   // بنفس آلية رسائل المحفّظين، فتُحتسَب هنا أيضاً ضمن شارة الجرس — لا تُحتسَب ردود
   // المحفّظين العادية هنا حتى لا يتغيّر السلوك الحالي لتلك الرسائل بلا داعٍ
   const fsUnread=(incomingTeacherMessages||[]).filter(m=>!m.read && m.fromRole==='fieldSupervisor').length;
-  const totalPending=pendingDeletes.length+pendingAdds.length+pwResetRequests.length+fsUnread;
+  const totalPending=pwResetRequests.length+fsUnread;
   if(totalPending){
     navDot.style.display='block'; reqBadge.style.display='inline-block'; reqBadge.textContent=totalPending;
   } else { navDot.style.display='none'; reqBadge.style.display='none'; }
@@ -2935,6 +3006,8 @@ function renderDashTeams(){
 //  REQUESTS
 // ════════════════════════════════════════
 function renderRequests(){
+  // طلبات إضافة/حذف الطلاب يتولاها المشرف الميداني؛ صفحة المدير تعرض طلبات استعادة كلمة المرور فقط
+  if(!document.getElementById('deleteRequestsTable')) return;
   renderAddStudentRequestsTable();
   const delTb=document.getElementById('deleteRequestsTable');
   const pendingDeletes=getPendingDeleteRequests();
@@ -3652,6 +3725,7 @@ function setMsgTarget(btn,target){
   const info={
     teachers:{icon:'👨‍🏫',title:'إرسال لجميع المحفظين',sub:teachers.length+' محفظ'},
     parents:{icon:'👨‍👦',title:'إرسال لجميع أولياء الأمور',sub:allStudents.filter(s=>s.parentPhone).length+' ولي أمر'},
+    staff:{icon:'🧭',title:'إرسال لجميع المشرفين والمختبرين',sub:getStaffUsers().length+' من الكادر'},
     one:{icon:'👤',title:'إرسال لشخص محدد',sub:'اختر الشخص من القائمة'},
   }[target];
   document.getElementById('recipientIcon').textContent=info.icon;
@@ -3662,13 +3736,14 @@ function setMsgTarget(btn,target){
 }
 
 // قناة "داخل الموقع" متاحة فقط للمحفّظين (لهم حساب دخول)، وليست متاحة لأولياء الأمور (لا حساب لهم في النظام)
+function getStaffUsers(){ return allUsers.filter(u=>NoorRoles.hasRole(u,'fieldSupervisor')||NoorRoles.hasRole(u,'examiner')); }
 function updateAppChannelAvailability(){
   const appBtn=document.getElementById('msgChannelAppBtn');
   if(!appBtn) return;
-  let parentsOnly=currentMsgTarget==='parents';
+  let parentsOnly=currentMsgTarget==='parents'||currentMsgTarget==='staff';
   if(currentMsgTarget==='one'){
     const val=document.getElementById('individualSelect')?.value||'';
-    parentsOnly = val.startsWith('p|');
+    parentsOnly = val.startsWith('p|')||val.startsWith('u|');
   }
   appBtn.disabled=parentsOnly;
   if(parentsOnly && document.getElementById('msgChannel').value==='app'){
@@ -3682,6 +3757,8 @@ function renderIndividualSelect(){
   const students=getAllStudents().filter(s=>s.parentPhone);
   sel.innerHTML='<option value="">-- اختر --</option>'+
     '<optgroup label="المحفظون">'+teachers.map(t=>`<option value="t|${t.id}">${t.name}</option>`).join('')+'</optgroup>'+
+    '<optgroup label="المشرفون الميدانيون">'+getFieldSupervisors().map(f=>`<option value="u|${f.id}">${certEsc(f.name||'—')}</option>`).join('')+'</optgroup>'+
+    '<optgroup label="مختبرو الجودة">'+allUsers.filter(u=>NoorRoles.hasRole(u,'examiner')).map(f=>`<option value="u|${f.id}">${certEsc(f.name||'—')}</option>`).join('')+'</optgroup>'+
     '<optgroup label="أولياء الأمور">'+students.map(s=>`<option value="p|${s.parentPhone}|${s.name}">ولي أمر — ${s.name}</option>`).join('')+'</optgroup>';
 }
 
@@ -3719,10 +3796,10 @@ function openSms(phone,msg){
 }
 
 // إرسال إشعار داخل الموقع من المشرف لمحفّظ محدد (يُخزَّن في Firestore ويظهر لديه مباشرة داخل النظام)
-function sendAppNotificationSup(toId,text){
+function sendAppNotificationSup(toId,text,toRole){
   return db.collection('appMessages').add({
     fromRole:'admin', fromId:currentUser.uid, fromName:currentSupervisorName,
-    toRole:'teacher', toId,
+    toRole:toRole||'teacher', toId,
     text,
     createdAt: firebase.firestore.FieldValue.serverTimestamp(),
     read:false
@@ -3740,27 +3817,35 @@ function sendBulkMessage(){
     // قناة "داخل الموقع" متاحة فقط للمحفّظين — نرسل للجميع دفعة واحدة عبر Firestore
     let targets=[];
     if(currentMsgTarget==='teachers'){
-      targets=teachers.map(t=>({id:t.id,name:t.name}));
+      targets=teachers.map(t=>({id:t.id,name:t.name,role:'teacher'}));
+    } else if(currentMsgTarget==='staff'){
+      // رسائل الموقع تصل للمشرفين الميدانيين (لديهم صندوق وارد)؛ المختبرون ليس لهم صندوق داخل الموقع بعد
+      targets=getStaffUsers().filter(u=>NoorRoles.hasRole(u,'fieldSupervisor')).map(u=>({id:u.id,name:u.name,role:'fieldSupervisor'}));
     } else if(currentMsgTarget==='one'){
       const val=document.getElementById('individualSelect').value;
       if(!val){toast('⚠️ اختر شخصاً أولاً');return;}
       const parts=val.split('|');
-      if(parts[0]!=='t'){toast('⚠️ رسائل الموقع متاحة فقط للمحفّظين');return;}
-      const t=teachers.find(x=>x.id===parts[1]);
-      if(t) targets=[{id:t.id,name:t.name}];
+      if(parts[0]==='u'){
+        const u=allUsers.find(x=>x.id===parts[1]);
+        if(!u||!NoorRoles.hasRole(u,'fieldSupervisor')){toast('⚠️ رسائل الموقع متاحة للمحفّظين والمشرفين الميدانيين فقط');return;}
+        targets=[{id:u.id,name:u.name,role:'fieldSupervisor'}];
+      } else if(parts[0]==='t'){
+        const t=teachers.find(x=>x.id===parts[1]);
+        if(t) targets=[{id:t.id,name:t.name,role:'teacher'}];
+      } else {toast('⚠️ رسائل الموقع متاحة للمحفّظين والمشرفين الميدانيين فقط');return;}
     } else {
       toast('⚠️ رسائل الموقع غير متاحة لأولياء الأمور');return;
     }
-    if(!targets.length){toast('⚠️ لا يوجد محفّظون لإرسال الرسالة إليهم');return;}
+    if(!targets.length){toast('⚠️ لا يوجد مستلمون لإرسال الرسالة إليهم');return;}
 
-    Promise.all(targets.map(t=>sendAppNotificationSup(t.id,body)))
+    Promise.all(targets.map(t=>sendAppNotificationSup(t.id,body,t.role)))
       .then(()=>{
         const time=new Date().toLocaleTimeString('ar',{hour:'2-digit',minute:'2-digit'});
         sentMessages.unshift({to:document.getElementById('recipientTitle').textContent,preview:body,time,count:targets.length,channel});
         renderSentHistory();
         document.getElementById('msgBody').value='';
         updateCharCount();
-        toast(`✅ تم إرسال الرسالة داخل الموقع لـ ${targets.length} محفّظ`);
+        toast(`✅ تم إرسال الرسالة داخل الموقع لـ ${targets.length}`);
       })
       .catch(e=>{ console.warn('sendAppNotificationSup err',e); toast('⚠️ تعذّر إرسال الرسالة داخل الموقع'); });
     return;
@@ -3769,6 +3854,8 @@ function sendBulkMessage(){
   let recipients=[];
   if(currentMsgTarget==='teachers'){
     recipients=teachers.filter(t=>t.phone).map(t=>({phone:t.phone,name:t.name}));
+  } else if(currentMsgTarget==='staff'){
+    recipients=getStaffUsers().filter(u=>u.phone).map(u=>({phone:u.phone,name:u.name}));
   } else if(currentMsgTarget==='parents'){
     recipients=getAllStudents().filter(s=>s.parentPhone).map(s=>({phone:s.parentPhone,name:'ولي أمر '+s.name}));
   } else if(currentMsgTarget==='one'){
@@ -3778,6 +3865,10 @@ function sendBulkMessage(){
     if(parts[0]==='t'){
       const t=teachers.find(x=>x.id===parts[1]);
       if(t&&t.phone) recipients=[{phone:t.phone,name:t.name}];
+    } else if(parts[0]==='u'){
+      const u=allUsers.find(x=>x.id===parts[1]);
+      if(u&&u.phone) recipients=[{phone:u.phone,name:u.name}];
+      else { toast('⚠️ لا يوجد رقم جوال لهذا الشخص'); return; }
     } else {
       recipients=[{phone:parts[1],name:parts[2]}];
     }
@@ -6868,6 +6959,232 @@ async function confirmStudentImport(){
   closeModal('modal-import-students');
 }
 
+
+
+// ═══════════════════════════════════════════════════════════
+//  صفحة «المشرفون والمختبرون» — استيراد من إكسل + توزيع المحفّظين
+// ═══════════════════════════════════════════════════════════
+let _staffSel=new Set(), _importStaffMatches=[];
+const staffRoleLabel={fieldSupervisor:'مشرف ميداني',examiner:'مختبر جودة'};
+// الصلاحيات الحالية لحساب (من roles أو الحقل القديم role)
+function userRolesList(u){ return Array.isArray(u.roles)&&u.roles.length ? u.roles.slice() : (u.role?[u.role]:[]); }
+// دمج صلاحية جديدة في حساب موجود دون فقد الصلاحيات السابقة، مع إكمال بيانات الحساب الناقصة فقط
+async function mergeRoleIntoUser(existing,newRole,extra,profile){
+  const cur=userRolesList(existing);
+  if(cur.includes(newRole)) return false;
+  const fill={};
+  Object.keys(profile||{}).forEach(k=>{ const v=profile[k]; if(v===undefined||v===null||v==='') return; const c=existing[k]; if(c===undefined||c===null||c==='') fill[k]=v; });
+  await db.collection('users').doc(existing.id).set(Object.assign({roles:[...cur,newRole],status:'approved'},fill,extra||{}),{merge:true});
+  return true;
+}
+
+// ── استيراد من إكسل (نفس آلية استيراد المحفّظين: كشف أساسي + كشف هويات) ──
+function openImportStaffModal(){
+  document.getElementById('impSMasterFile').value='';
+  document.getElementById('impSIdsFile').value='';
+  ['impSMasterLabel','impSIdsLabel'].forEach(id=>{ const l=document.getElementById(id); l.firstChild.textContent='اضغط لاختيار الملف...'; l.classList.remove('has-file'); });
+  document.getElementById('impSResultsWrap').style.display='none';
+  document.getElementById('impSProgressText').style.display='none';
+  document.getElementById('impSDoneWrap').style.display='none';
+  document.getElementById('impSDoneList').innerHTML='';
+  const cb=document.getElementById('impSConfirmBtn'); cb.disabled=true; cb.style.display=''; cb.textContent='➕ إضافة المطابقين';
+  _importStaffMatches=[];
+  om('modal-import-staff');
+}
+
+async function processStaffImport(){
+  const masterFile=document.getElementById('impSMasterFile').files[0];
+  const idsFile=document.getElementById('impSIdsFile').files[0];
+  if(!masterFile){ toast('⚠️ اختر الكشف الأساسي'); return; }
+  if(!idsFile){ toast('⚠️ اختر كشف أرقام الهويات'); return; }
+  const roleDefault=document.getElementById('impSRole').value;
+  const btn=document.getElementById('impSMatchBtn'); const orig=btn.textContent;
+  btn.disabled=true; btn.textContent='⏳ جارٍ التحليل...';
+  try{
+    const masterRows=await readExcelAsObjects(masterFile);
+    const idsAOA=await readExcelAsAOA(idsFile);
+    if(!masterRows.length){ toast('⚠️ الكشف الأساسي فارغ أو غير مقروء'); return; }
+    const headerMap=buildTeacherHeaderMap(masterRows[0]);
+    if(!headerMap.nationalId){ toast('⚠️ لم أجد عمود "رقم الهوية" في الكشف الأساسي'); return; }
+    const masterByNid={};
+    masterRows.forEach(row=>{ const rec=extractTeacherRecord(row,headerMap); if(rec) masterByNid[rec.nationalId]=rec; });
+    // عمود "الصلاحية" اختياري داخل الكشف: «مشرف / مشرف ميداني» أو «مختبر / مختبر جودة» — وإن غاب تُطبَّق الصلاحية المختارة في القائمة
+    const roleKey=Object.keys(masterRows[0]).find(k=>['الصلاحيه','الدور','الوظيفه','المهمه','النوع','الصفه'].includes(normHeader(k)));
+    const roleByNid={};
+    if(roleKey) masterRows.forEach(row=>{
+      const rec=extractTeacherRecord(row,headerMap); if(!rec) return;
+      const t=normHeader(row[roleKey]);
+      if(/مختبر/.test(t)) roleByNid[rec.nationalId]='examiner'; else if(/مشرف/.test(t)) roleByNid[rec.nationalId]='fieldSupervisor';
+    });
+    const requested=extractIdCandidates(idsAOA);
+    if(!requested.length){ toast('⚠️ لم أجد أي أرقام هوية صالحة (9 أرقام) في كشف الهويات'); return; }
+    const matches=requested.map(nid=>{
+      const role=roleByNid[nid]||roleDefault;
+      const inMaster=masterByNid[nid];
+      const existingUser=allUsers.find(u=>u.nationalId===nid);
+      if(existingUser){
+        const cur=userRolesList(existingUser), curTxt=cur.map(r=>roleLabelAr[r]||r).join('، ');
+        if(cur.includes(role)) return {nid,role,status:'exists',note:'لديه صلاحية «'+(staffRoleLabel[role]||role)+'» بالفعل',record:inMaster||{name:existingUser.name}};
+        return {nid,role,status:'addrole',note:'مسجّل كـ '+curTxt+' — تُضاف له صلاحية «'+(staffRoleLabel[role]||role)+'» بنفس الحساب',record:inMaster||{name:existingUser.name},existingId:existingUser.id};
+      }
+      if(!inMaster) return {nid,role,status:'not_found',note:'غير موجود في الكشف الأساسي',record:null};
+      if(!inMaster.name||!inMaster.name.trim()) return {nid,role,status:'no_name',note:'لا يوجد اسم في الكشف الأساسي',record:inMaster};
+      const w=[]; if(!/^05[0-9]{8}$/.test(inMaster.phone)) w.push('جوال غير صالح');
+      return {nid,role,status:'ready',note:w.join('، ')||'جاهز',record:inMaster};
+    });
+    _importStaffMatches=matches; renderStaffImportPreview(matches);
+  }catch(e){ console.error(e); toast('⚠️ خطأ في قراءة الملفات: '+e.message); }
+  finally{ btn.disabled=false; btn.textContent=orig; }
+}
+
+function renderStaffImportPreview(matches){
+  const c={}; matches.forEach(m=>c[m.status]=(c[m.status]||0)+1);
+  document.getElementById('impSChipReady').textContent=c.ready||0;
+  document.getElementById('impSChipExists').textContent=c.exists||0;
+  document.getElementById('impSChipAdd').textContent=c.addrole||0;
+  document.getElementById('impSChipNotFound').textContent=c.not_found||0;
+  document.getElementById('impSChipBad').textContent=c.no_name||0;
+  const meta={ready:['✅ جاهز للإضافة','badge-green'],exists:['🟡 مسجّل مسبقاً','badge-gold'],addrole:['🔗 إضافة صلاحية','badge-green'],not_found:['🔴 غير موجود بالأساسي','badge-red'],no_name:['⚠️ بدون اسم','badge-red']};
+  document.getElementById('impSPreviewTable').innerHTML=matches.map((m,i)=>`<tr>
+      <td style="text-align:center;color:#888;">${i+1}</td>
+      <td style="direction:ltr;text-align:center;">${certEsc(m.nid)}</td>
+      <td>${certEsc(m.record?(m.record.name||'—'):'—')}</td>
+      <td style="text-align:center;">${staffRoleLabel[m.role]}</td>
+      <td><span class="badge ${meta[m.status][1]}">${meta[m.status][0]}</span></td>
+      <td style="font-size:12px;color:#888;">${certEsc(m.note||'')}</td></tr>`).join('');
+  document.getElementById('impSResultsWrap').style.display='';
+  const n=(c.ready||0)+(c.addrole||0), cb=document.getElementById('impSConfirmBtn');
+  cb.disabled=n===0; cb.textContent=`➕ إضافة ${n}`;
+}
+
+async function confirmStaffImport(){
+  const addRoles=(_importStaffMatches||[]).filter(m=>m.status==='addrole');
+  const ready=(_importStaffMatches||[]).filter(m=>m.status==='ready'); if(!ready.length && !addRoles.length) return;
+  const btn=document.getElementById('impSConfirmBtn'); btn.disabled=true;
+  const prog=document.getElementById('impSProgressText'); prog.style.display='';
+  let ok=0, fail=0; const created=[], failed=[];
+  for(let i=0;i<addRoles.length;i++){
+    const m=addRoles[i], r=m.record||{}, ex=allUsers.find(u=>u.id===m.existingId);
+    prog.textContent=`جارٍ إضافة صلاحية ${i+1} من ${addRoles.length}: ${r.name||''}...`;
+    try{
+      if(!ex) throw new Error('الحساب غير موجود');
+      const extra={};
+      if(r.maritalStatus) extra.maritalStatus=r.maritalStatus;
+      if(r.familyMembersCount!=null && r.familyMembersCount!=='') extra.familyMembersCount=r.familyMembersCount;
+      await mergeRoleIntoUser(ex,m.role,extra,{name:r.name,firstName:r.firstName,fatherName:r.fatherName,grandfatherName:r.grandfatherName,familyName:r.familyName,phone:r.phone,dob:r.dob,placeOfBirth:r.placeOfBirth});
+      ok++;
+    }catch(e){ fail++; failed.push((r.name||m.nid)+' ('+m.nid+'): '+e.message); }
+  }
+  for(let i=0;i<ready.length;i++){
+    const r=ready[i].record, role=ready[i].role;
+    prog.textContent=`جارٍ إضافة ${i+1} من ${ready.length}: ${r.name}...`;
+    try{
+      const cred=await secondaryAuth.createUserWithEmailAndPassword(nidToEmail(r.nationalId), r.nationalId);
+      const uid=cred.user.uid; await secondaryAuth.signOut();
+      await db.collection('users').doc(uid).set({
+        name:r.name,firstName:r.firstName,fatherName:r.fatherName,grandfatherName:r.grandfatherName,familyName:r.familyName,
+        nationalId:r.nationalId,dob:r.dob,placeOfBirth:r.placeOfBirth,phone:r.phone,
+        maritalStatus:r.maritalStatus||'',familyMembersCount:r.familyMembersCount,
+        role,roles:[role],status:'approved',
+        createdAt:firebase.firestore.FieldValue.serverTimestamp()
+      });
+      ok++; created.push({r,role});
+    }catch(e){ fail++; failed.push(r.name+' ('+r.nationalId+'): '+e.message); try{ await secondaryAuth.signOut(); }catch(_){} }
+  }
+  prog.style.display='none'; btn.disabled=false; btn.style.display='none';
+  if(!fail) toast(`✅ تمت إضافة ${ok} بنجاح`+(created.length?' — كلمة المرور الافتراضية: رقم الهوية':''));
+  else{ toast(`⚠️ أُضيف ${ok}، وفشل ${fail} — راجع الكونسول`); console.warn('فشل استيراد:',failed); }
+  const wrap=document.getElementById('impSDoneWrap'), list=document.getElementById('impSDoneList');
+  if(created.length){
+    list.innerHTML=created.map(({r,role},i)=>{
+      const hasPhone=/^05[0-9]{8}$/.test(r.phone||'');
+      return `<div style="display:flex;align-items:center;justify-content:space-between;background:var(--bg);border-radius:8px;padding:8px 10px;font-size:13px;">
+        <div><b>${certEsc(r.name)}</b> <span style="color:#7a8a7a;font-size:11.5px;">(${staffRoleLabel[role]})</span></div>
+        ${hasPhone?`<button class="td-btn msg" data-i="${i}">واتساب</button>`:'<span style="color:#c0392b;font-size:11.5px;">بدون رقم جوال</span>'}</div>`;
+    }).join('');
+    list.querySelectorAll('button[data-i]').forEach(b=>b.onclick=()=>{ const {r,role}=created[+b.dataset.i]; sendStaffWA(r.name,r.nationalId,r.phone,role); });
+    wrap.style.display='block';
+  } else wrap.style.display='none';
+  renderFieldSupervisors(); renderExaminers();
+}
+
+function sendStaffWA(name,nid,phone,role){
+  const page=role==='examiner'?'examiner.html':'field-supervisor.html';
+  const appUrl=new URL(page,window.location.href).href;
+  const msg=`السلام عليكم ورحمة الله وبركاته 🌿
+
+نُبشّرك بأنه تم تفعيل حسابك كـ *${staffRoleLabel[role]}* في *نور الحفظ* ✅
+
+🔐 *بيانات الدخول:*
+• رقم الهوية / اسم المستخدم: *${nid}*
+• كلمة المرور: *${nid}*
+  _(يُنصح بتغييرها بعد أول دخول)_
+
+🔗 *رابط البوابة:*
+${appUrl}
+
+بارك الله فيك وجعل ما تقدمه في ميزان حسناتك 🤲`;
+  openWA(phone,msg);
+}
+
+// ── توزيع المحفّظين على المشرفين ──
+function renderStaffDistribution(){
+  const host=document.getElementById('staffDist'); if(!host) return;
+  const fsList=getFieldSupervisors().filter(f=>f.status==='approved').sort((a,b)=>(a.name||'').localeCompare(b.name||'','ar'));
+  const fsIds=new Set(fsList.map(f=>f.id));
+  const examiners=allUsers.filter(u=>NoorRoles.hasRole(u,'examiner')&&u.status==='approved');
+  const teachers=getTeachers().slice().sort((a,b)=>(a.name||'').localeCompare(b.name||'','ar'));
+  const pool=teachers.filter(t=>!t.fieldSupervisorId||!fsIds.has(t.fieldSupervisorId));
+  _staffSel=new Set([..._staffSel].filter(id=>pool.some(t=>t.id===id)));
+  const fsOpts=(cur)=>'<option value="">— بدون مشرف —</option>'+fsList.map(f=>`<option value="${f.id}" ${f.id===cur?'selected':''}>${certEsc(f.name||'—')}</option>`).join('');
+  const poolHtml=`<div class="sd-box pool">
+    <div class="sd-title"><span>⚠️ محفّظون بلا مشرف</span><small>${pool.length}</small></div>
+    ${pool.length?pool.map(t=>`<label class="sd-row" style="cursor:pointer;"><input type="checkbox" ${_staffSel.has(t.id)?'checked':''} onchange="toggleStaffSel('${t.id}',this.checked)"><span class="sd-nm"><b>${certEsc(t.name)}</b><span>${certEsc(t.circle||'—')}</span></span></label>`).join(''):'<div class="sd-empty">كل المحفّظين مسنَدون ✅</div>'}
+    ${pool.length&&fsList.length?`<div class="sd-act"><select id="sdTargetFs"><option value="">اختر المشرف…</option>${fsList.map(f=>`<option value="${f.id}">${certEsc(f.name||'—')}</option>`).join('')}</select>
+      <button class="btn-tbl-act" onclick="assignSelectedTeachers()">إسناد المحدد (${_staffSel.size})</button>
+      <button class="btn-tbl-act" onclick="selectAllStaffPool()">تحديد الكل</button></div>`:''}
+    ${!fsList.length?'<div class="sd-empty">أضف مشرفاً ميدانياً أولاً</div>':''}
+  </div>`;
+  const boxes=fsList.map(f=>{
+    const mine=teachers.filter(t=>t.fieldSupervisorId===f.id);
+    const exOpts='<option value="">— بدون —</option>'+examiners.map(x=>`<option value="${x.id}" ${x.id===(f.examinerId||'')?'selected':''}>${certEsc(x.name||'—')}</option>`).join('');
+    return `<div class="sd-box">
+      <div class="sd-title"><span>🧭 ${certEsc(f.name||'—')}</span><small>${mine.length} محفّظ</small></div>
+      <div class="sd-act" style="margin:0 0 6px;"><span style="font-size:11.5px;color:#7b7a68;">مختبر الجودة:</span><select onchange="assignExaminerToFieldSupervisor('${f.id}',this.value);setTimeout(renderFieldSupervisors,600)">${exOpts}</select></div>
+      ${mine.length?mine.map(t=>`<div class="sd-row"><span class="sd-nm"><b>${certEsc(t.name)}</b><span>${certEsc(t.circle||'—')}</span></span><select onchange="moveTeacherToFs('${t.id}',this.value)">${fsOpts(f.id).replace('— بدون مشرف —','إلغاء الإسناد')}</select></div>`).join(''):'<div class="sd-empty">لا محفّظين بعد</div>'}
+    </div>`;
+  }).join('');
+  host.innerHTML=poolHtml+boxes;
+}
+function toggleStaffSel(id,on){ if(on) _staffSel.add(id); else _staffSel.delete(id); renderStaffDistribution(); }
+function selectAllStaffPool(){
+  const fsIds=new Set(getFieldSupervisors().filter(f=>f.status==='approved').map(f=>f.id));
+  getTeachers().filter(t=>!t.fieldSupervisorId||!fsIds.has(t.fieldSupervisorId)).forEach(t=>_staffSel.add(t.id));
+  renderStaffDistribution();
+}
+async function assignSelectedTeachers(){
+  const fsId=document.getElementById('sdTargetFs')?.value;
+  if(!fsId){ toast('⚠️ اختر المشرف أولاً'); return; }
+  if(!_staffSel.size){ toast('⚠️ حدّد محفّظاً واحداً على الأقل'); return; }
+  try{
+    const ids=[..._staffSel];
+    for(let i=0;i<ids.length;i+=400){
+      const b=db.batch();
+      ids.slice(i,i+400).forEach(id=>b.set(db.collection('userdata').doc(id),{fieldSupervisorId:fsId},{merge:true}));
+      await b.commit();
+    }
+    ids.forEach(id=>{ const u=allUsers.find(x=>x.id===id); if(u) u.fieldSupervisorId=fsId; });
+    _staffSel.clear();
+    toast('✅ تم إسناد '+ids.length+' محفّظ'); renderEverything(); renderFieldSupervisors();
+  }catch(e){ toast('⚠️ خطأ: '+e.message); }
+}
+async function moveTeacherToFs(teacherId,fsId){
+  try{
+    await db.collection('userdata').doc(teacherId).set({fieldSupervisorId:fsId||''},{merge:true});
+    const u=allUsers.find(x=>x.id===teacherId); if(u) u.fieldSupervisorId=fsId||'';
+    toast(fsId?'✅ تم نقل المحفّظ':'تم إلغاء إسناد المحفّظ'); renderEverything(); renderFieldSupervisors();
+  }catch(e){ toast('⚠️ خطأ: '+e.message); }
+}
 
 
 // ════════════════════════════════════════════════════════
