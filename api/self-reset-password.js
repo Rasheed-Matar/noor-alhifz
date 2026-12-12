@@ -10,7 +10,7 @@
 //     كي لا يمكن استخدام الصفحة لمعرفة أرقام الهوية المسجَّلة.
 //   • قفل مؤقت: 5 محاولات فاشلة لكل رقم هوية، و15 لكل عنوان IP، خلال 30 دقيقة ⇒ قفل 30 دقيقة.
 //     العدّادات في مجموعة Firestore اسمها resetAttempts (يكتبها Admin SDK فقط).
-//   • حساب المشرف العام (admin) مستثنى تماماً — يستعيد كلمته من لوحته/البريد.
+//   • الاستعادة الذاتية للطلاب فقط (انظر ALLOWED_ROLES). المحفّظ والمختبر والمشرف الميداني والمدير عبر المدير.
 //   • يُرفض أن تكون كلمة المرور الجديدة هي رقم الهوية (كلمة المرور الافتراضية للحسابات الجديدة).
 //   • بعد النجاح: إبطال كل الجلسات القديمة + تسجيل pwResetBy:'self'.
 // ════════════════════════════════════════════════════════════════
@@ -22,7 +22,11 @@ const MAX_FAILS_IP = 15;
 const WINDOW_MS = 30 * 60 * 1000;
 const LOCK_MS = 30 * 60 * 1000;
 const GENERIC_FAIL = 'البيانات غير مطابقة لما هو مسجَّل في المركز. تحقق منها، أو أرسل طلباً للمشرف.';
-const ALLOWED_ROLES = ['teacher', 'student', 'examiner', 'fieldSupervisor'];
+// ⚠️ الطلاب فقط. عوامل التحقق (هوية + ميلاد + جوال) محفوظة في وثيقة users، وقواعد Firestore تسمح للطالب بقراءة وثيقة محفّظه
+// ومشرف محفّظه، وللمحفّظ بقراءة وثيقة مشرفه الميداني (لازم لعرض اسمه وجواله). فلو سُمح بالاستعادة الذاتية لهذه الأدوار لاستطاع
+// أي طالب أخذ حساب محفّظه ثم المشرف الميداني فقط بقراءة بياناتهم ثم استدعاء هذه الدالة (الحدّ من المحاولات لا يمنع من يملك البيانات صحيحة).
+// استعادة المحفّظ/المختبر/المشرف الميداني تمرّ بطلب يعتمده المدير (passwordResetRequests) أو بإعادة تعيين من المدير.
+const ALLOWED_ROLES = ['student'];
 
 // ── مساعدات المطابقة ──
 function digitsOnly(s) {
@@ -132,7 +136,7 @@ module.exports = async (req, res) => {
         const d = snap.data() || {};
         const roles = Array.isArray(d.roles) && d.roles.length ? d.roles : [d.role].filter(Boolean);
         const status = d.status || 'approved';
-        const allowed = roles.length > 0 && !roles.includes('admin') && roles.some(r => ALLOWED_ROLES.includes(r));
+        const allowed = roles.length > 0 && roles.every(r => ALLOWED_ROLES.includes(r));   // كل أدوار الحساب ضمن المسموح (يستثني أي حساب فيه دور إداري)
         const nidOk = !d.nationalId || safeEq(digitsOnly(d.nationalId), nid);
         const dobOk = dobKey(d.dob) !== '' && safeEq(dobKey(d.dob), dobIn);
         const phoneOk = phoneKey(d.phone) !== '' && safeEq(phoneKey(d.phone), phoneIn);
