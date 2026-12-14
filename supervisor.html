@@ -817,19 +817,21 @@ select.form-input{cursor:pointer;}
     <!-- ═══ TEACHER ATTENDANCE ═══ -->
     <div class="page-view" id="page-teacherAtt">
       <div class="page-header">
-        <div><div class="page-title">حضور المحفظين</div><div class="page-subtitle">تسجيل حضور وغياب المحفظين، وتقارير يومية/أسبوعية/شهرية</div></div>
+        <div><div class="page-title">حضور المحفظين</div><div class="page-subtitle">متابعة حضور وغياب المحفّظين — يرصدها المشرفون الميدانيون، وهنا عرض ونسب وتقارير يومية/أسبوعية/شهرية</div></div>
       </div>
 
       <div class="tatt-stats">
-        <div class="stat-card green"><div class="stat-num" id="taStatPresent">0</div><div class="stat-label">حاضر اليوم</div></div>
-        <div class="stat-card coral"><div class="stat-num" id="taStatAbsent">0</div><div class="stat-label">غائب اليوم</div></div>
-        <div class="stat-card gold"><div class="stat-num" id="taStatLate">0</div><div class="stat-label">متأخر اليوم</div></div>
-        <div class="stat-card blue"><div class="stat-num" id="taStatExcused">0</div><div class="stat-label">مستأذن اليوم</div></div>
+        <div class="stat-card green"><div class="stat-num" id="taStatPresent">0</div><div class="stat-label">حاضر اليوم</div><div class="stat-label" id="taPctPresent" style="font-weight:800;margin-top:2px;">—</div></div>
+        <div class="stat-card coral"><div class="stat-num" id="taStatAbsent">0</div><div class="stat-label">غائب اليوم</div><div class="stat-label" id="taPctAbsent" style="font-weight:800;margin-top:2px;">—</div></div>
+        <div class="stat-card gold"><div class="stat-num" id="taStatLate">0</div><div class="stat-label">متأخر اليوم</div><div class="stat-label" id="taPctLate" style="font-weight:800;margin-top:2px;">—</div></div>
+        <div class="stat-card blue"><div class="stat-num" id="taStatExcused">0</div><div class="stat-label">مستأذن اليوم</div><div class="stat-label" id="taPctExcused" style="font-weight:800;margin-top:2px;">—</div></div>
       </div>
 
       <div class="tatt-toolbar">
         <input type="date" class="form-input" id="taDate" style="max-width:200px;" onchange="renderTeacherAttendance()">
         <input class="search-inp" id="taSearchInp" placeholder="بحث باسم المحفظ..." style="max-width:240px;" oninput="renderTeacherAttendance()">
+        <select class="filter-sel" id="taSupFilter" onchange="renderTeacherAttendance()"><option value="">كل المشرفين</option></select>
+        <select class="filter-sel" id="taStatusFilter" onchange="renderTeacherAttendance()"><option value="">كل الحالات</option><option value="present">حاضر</option><option value="late">متأخر</option><option value="absent">غائب</option><option value="excused">مستأذن</option><option value="none">لم يُرصد</option></select>
         <button class="btn-gold" style="flex:none;margin-right:auto;" onclick="openTeacherAttReportModal()">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
           تقرير الحضور (يومي/أسبوعي/شهري)
@@ -1453,7 +1455,12 @@ select.form-input{cursor:pointer;}
           <select class="form-input" id="taRepScope" onchange="onTaRepScopeChange()">
             <option value="all">جميعُ المحفّظينَ</option>
             <option value="one">حلقةٌ واحدةٌ فقط</option>
+            <option value="sup">مشرفٌ ميدانيٌّ واحدٌ (محفّظوه فقط)</option>
           </select>
+        </div>
+        <div class="form-group" id="taRepSupGroup" style="display:none;">
+          <label class="form-label">اختر المشرف الميداني</label>
+          <select class="form-input" id="taRepSup" onchange="refreshTaReportPreview()"></select>
         </div>
         <div class="form-group" id="taRepCircleGroup" style="display:none;">
           <label class="form-label">اختر الحلقة</label>
@@ -2108,28 +2115,50 @@ function setTaDateOffset(n){
   renderTeacherAttendance();
 }
 
+function taSupName(t){
+  const f=getFieldSupervisors().find(x=>x.id===t.fieldSupervisorId);
+  return f?(f.name||'—'):'غير مُسنَد';
+}
 function renderTeacherAttendance(){
   const dateEl=document.getElementById('taDate');
   if(!dateEl) return; // الصفحة غير مُحمّلة بعد
   if(!dateEl.value) dateEl.value=todayISO();
   const date=dateEl.value;
   const q=(document.getElementById('taSearchInp').value||'').trim().toLowerCase();
-  let teachers=[...getTeachers()].sort((a,b)=>(a.name||'').localeCompare(b.name||'','ar'));
-  if(q) teachers=teachers.filter(t=>(t.name||'').toLowerCase().includes(q)||(t.circle||'').toLowerCase().includes(q));
+  // قائمة المشرفين في الفلتر (تُملأ مرة واحدة ثم تُحدَّث إن تغيّر عددهم)
+  const supSel=document.getElementById('taSupFilter');
+  const fsAll=getFieldSupervisors().slice().sort((a,b)=>(a.name||'').localeCompare(b.name||'','ar'));
+  if(supSel && supSel.options.length!==fsAll.length+2){
+    const keep=supSel.value;
+    supSel.innerHTML='<option value="">كل المشرفين</option>'+fsAll.map(f=>`<option value="${f.id}">${certEsc(f.name||'—')}</option>`).join('')+'<option value="__none">غير مُسنَد لمشرف</option>';
+    supSel.value=keep;
+  }
+  const supF=supSel?supSel.value:'';
+  const stF=(document.getElementById('taStatusFilter')||{}).value||'';
+  // نطاق المشرف (يحكم الإحصاءات والنسب والقائمة)
+  let scope=[...getTeachers()].sort((a,b)=>(a.name||'').localeCompare(b.name||'','ar'));
+  if(supF==='__none') scope=scope.filter(t=>!fsAll.some(f=>f.id===t.fieldSupervisorId));
+  else if(supF) scope=scope.filter(t=>t.fieldSupervisorId===supF);
 
   let cP=0,cA=0,cL=0,cE=0;
-  getTeachers().forEach(t=>{
+  scope.forEach(t=>{
     const st=(t.teacherAttendance||{})[date];
     if(st==='present')cP++; else if(st==='absent')cA++; else if(st==='late')cL++; else if(st==='excused')cE++;
   });
-  document.getElementById('taStatPresent').textContent=cP;
-  document.getElementById('taStatAbsent').textContent=cA;
-  document.getElementById('taStatLate').textContent=cL;
-  document.getElementById('taStatExcused').textContent=cE;
+  const tot=scope.length, pct=n=>tot?Math.round(n*100/tot)+'٪ من '+tot:'—';
+  document.getElementById('taStatPresent').textContent=cP; document.getElementById('taPctPresent').textContent=pct(cP);
+  document.getElementById('taStatAbsent').textContent=cA;  document.getElementById('taPctAbsent').textContent=pct(cA);
+  document.getElementById('taStatLate').textContent=cL;    document.getElementById('taPctLate').textContent=pct(cL);
+  document.getElementById('taStatExcused').textContent=cE; document.getElementById('taPctExcused').textContent=pct(cE);
+
+  let teachers=scope;
+  if(q) teachers=teachers.filter(t=>(t.name||'').toLowerCase().includes(q)||(t.circle||'').toLowerCase().includes(q));
+  if(stF) teachers=teachers.filter(t=>{const v=(t.teacherAttendance||{})[date]; return stF==='none'?!v:v===stF;});
 
   const el=document.getElementById('teacherAttList');
   if(!teachers.length){ el.innerHTML='<div class="empty-note" style="padding:30px;text-align:center;color:#999;">لا يوجد محفّظون مطابقون</div>'; return; }
 
+  // عرض فقط: الحضور يرصده المشرف الميداني من صفحته
   el.innerHTML=teachers.map(t=>{
     const cur=(t.teacherAttendance||{})[date];
     return `
@@ -2141,26 +2170,12 @@ function renderTeacherAttendance(){
           <div class="tatt-sub">${t.circle||'حلقة القرآن'} ${t.phone?'· '+t.phone:''}</div>
         </div>
       </div>
-      <div class="tatt-btns">
-        <button class="att-btn type-p ${cur==='present'?'sel-p':''}" onclick="setTeacherAttendance('${t.id}','${date}','present')" title="حاضر">✓</button>
-        <button class="att-btn type-l ${cur==='late'?'sel-l':''}" onclick="setTeacherAttendance('${t.id}','${date}','late')" title="متأخر">⏰</button>
-        <button class="att-btn type-a ${cur==='absent'?'sel-a':''}" onclick="setTeacherAttendance('${t.id}','${date}','absent')" title="غائب">✕</button>
-        <button class="att-btn type-e ${cur==='excused'?'sel-e':''}" onclick="setTeacherAttendance('${t.id}','${date}','excused')" title="مستأذن">!</button>
+      <div class="tatt-btns" style="display:flex;flex-direction:column;align-items:flex-end;gap:3px;">
+        ${cur?_teacherAttBadge(cur):'<span style="font-size:12px;color:#aaa;">لم يُرصد</span>'}
+        <span style="font-size:11px;color:#8a8a7a;">المشرف: ${certEsc(taSupName(t))}</span>
       </div>
     </div>`;
   }).join('');
-}
-
-function setTeacherAttendance(teacherId,date,status){
-  const t=allUsers.find(x=>x.id===teacherId);
-  if(!t) return;
-  const att={...(t.teacherAttendance||{})};
-  if(att[date]===status) delete att[date];
-  else att[date]=status;
-  t.teacherAttendance=att; // تحديث فوري في الواجهة قبل وصول التحديث من الخادم
-  db.collection('userdata').doc(teacherId).set({teacherAttendance:att},{merge:true})
-    .catch(e=>toast('⚠️ خطأ: '+e.message));
-  renderTeacherAttendance();
 }
 
 // ── حساب الفترة الزمنية (يوم/أسبوع/شهر) المرجعية للتقرير ──
@@ -2202,15 +2217,24 @@ function openTeacherAttReportModal(){
   document.getElementById('taRepDate').value=todayISO();
   document.getElementById('taRepScope').value='all';
   document.getElementById('taRepCircleGroup').style.display='none';
+  document.getElementById('taRepSupGroup').style.display='none';
   taRepOrientation='landscape';
   document.querySelectorAll('#taRepOrientToggle .orient-btn').forEach(b=>b.classList.toggle('active', b.dataset.val==='landscape'));
   populateTaRepCircleOptions();
+  populateTaRepSupOptions();
   om('modal-teacher-att-report');
   refreshTaReportPreview();
 }
 function onTaRepScopeChange(){
-  document.getElementById('taRepCircleGroup').style.display = document.getElementById('taRepScope').value==='one'?'':'none';
+  const sc=document.getElementById('taRepScope').value;
+  document.getElementById('taRepCircleGroup').style.display = sc==='one'?'':'none';
+  document.getElementById('taRepSupGroup').style.display = sc==='sup'?'':'none';
   refreshTaReportPreview();
+}
+function populateTaRepSupOptions(){
+  const sel=document.getElementById('taRepSup'); if(!sel) return;
+  const fs=getFieldSupervisors().slice().sort((a,b)=>(a.name||'').localeCompare(b.name||'','ar'));
+  sel.innerHTML=fs.map(f=>`<option value="${f.id}">${certEsc(f.name||'—')}</option>`).join('')+'<option value="__none">غير مُسنَدين لمشرف</option>' ;
 }
 function populateTaRepCircleOptions(){
   const sel=document.getElementById('taRepCircle');
@@ -2231,6 +2255,7 @@ function computeTaReportData(){
   if(!dateVal){ toast('⚠️ اختر تاريخاً'); return null; }
   const scope=document.getElementById('taRepScope').value;
   const circleF=document.getElementById('taRepCircle').value;
+  const supF=(document.getElementById('taRepSup')||{}).value||'';
   const {from,to,label}=getTaPeriodRange(period,dateVal);
   const days=dateRangeArray(from,to);
 
@@ -2241,7 +2266,16 @@ function computeTaReportData(){
     teachers=teachers.filter(t=>(t.circle||'حلقة القرآن')===circleF);
     circleLabel=circleF;
   }
-  teachers=teachers.sort((a,b)=>(a.name||'').localeCompare(b.name||'','ar'));
+  let scopeTitle='الحلقةُ';
+  if(scope==='sup'){
+    if(!supF){ toast('⚠️ اختر المشرف الميداني'); return null; }
+    const fsIds=new Set(getFieldSupervisors().map(f=>f.id));
+    teachers=supF==='__none' ? teachers.filter(t=>!fsIds.has(t.fieldSupervisorId)) : teachers.filter(t=>t.fieldSupervisorId===supF);
+    circleLabel=supF==='__none' ? 'محفّظون غير مُسنَدين لمشرف' : (getFieldSupervisors().find(f=>f.id===supF)||{}).name||'—';
+    scopeTitle='المشرفُ الميدانيُّ';
+  }
+  // عند عرض الجميع: التجميع حسب المشرف ثم الاسم، ليظهر التقرير مفصولاً بالمشرفين
+  teachers=teachers.sort((a,b)=>taSupName(a).localeCompare(taSupName(b),'ar')||(a.name||'').localeCompare(b.name||'','ar'));
 
   const rows=teachers.map(t=>{
     const att=t.teacherAttendance||{};
@@ -2252,10 +2286,10 @@ function computeTaReportData(){
     });
     const totalDays=days.length;
     const commitmentPct = recorded ? Math.round(((present+late)/recorded)*100) : 0;
-    return {name:t.name||'—',phone:t.phone||'—',circle:t.circle||'حلقة القرآن',present,late,absent,excused,recorded,totalDays,commitmentPct};
+    return {name:t.name||'—',phone:t.phone||'—',circle:t.circle||'حلقة القرآن',sup:taSupName(t),present,late,absent,excused,recorded,totalDays,commitmentPct};
   });
 
-  return {period,label,circleLabel,from,to,days,rows};
+  return {period,label,circleLabel,scopeTitle,from,to,days,rows};
 }
 
 function buildTaReportPage(data,orientation){
@@ -2267,13 +2301,14 @@ function buildTaReportPage(data,orientation){
       <td><b>${r.name}</b></td>
       <td style="direction:ltr;text-align:center;font-size:12.5px;">${r.phone}</td>
       <td style="text-align:center;">${r.circle}</td>
+      <td style="text-align:center;font-size:12.5px;">${certEsc(r.sup)}</td>
       <td style="text-align:center;font-weight:800;color:#1b6b4a;">${r.present}</td>
       <td style="text-align:center;font-weight:800;color:#c0392b;">${r.absent}</td>
       <td style="text-align:center;font-weight:800;color:#a16207;">${r.late}</td>
       <td style="text-align:center;font-weight:800;color:#1565c0;">${r.excused}</td>
       <td style="text-align:center;font-weight:700;">${r.commitmentPct}%</td>
     </tr>`).join('');
-  const emptyRow=data.rows.length?'':`<tr><td colspan="9" class="empty-note">لا يوجد محفّظونَ مطابقونَ</td></tr>`;
+  const emptyRow=data.rows.length?'':`<tr><td colspan="10" class="empty-note">لا يوجد محفّظونَ مطابقونَ</td></tr>`;
 
   const totalPresent=data.rows.reduce((s,r)=>s+r.present,0);
   const totalAbsent=data.rows.reduce((s,r)=>s+r.absent,0);
@@ -2298,7 +2333,7 @@ function buildTaReportPage(data,orientation){
     </div>
     <table>
       <thead><tr>
-        <th>#</th><th>اسمُ المحفّظِ</th><th>رقمُ الجوالِ</th><th>الحلقةُ</th><th>حضورٌ</th><th>غيابٌ</th><th>تأخيرٌ</th><th>اعتذارٌ</th><th>نسبةُ الالتزامِ</th>
+        <th>#</th><th>اسمُ المحفّظِ</th><th>رقمُ الجوالِ</th><th>الحلقةُ</th><th>المشرفُ الميدانيُّ</th><th>حضورٌ</th><th>غيابٌ</th><th>تأخيرٌ</th><th>اعتذارٌ</th><th>نسبةُ الالتزامِ</th>
       </tr></thead>
       <tbody>${rows||emptyRow}</tbody>
     </table>
@@ -2441,7 +2476,7 @@ function downloadTaReportExcel(){
   const metaValSt={font:font(false,11,C.ink),fill:fill(C.cream),alignment:align('right'),border:border()};
   const meta=[
     ['نوعُ التقريرِ',periodLabel,'الفترةُ',data.label],
-    ['الحلقةُ',data.circleLabel,'تاريخُ الطباعةِ',now.toLocaleDateString('ar-EG')],
+    [data.scopeTitle||'الحلقةُ',data.circleLabel,'تاريخُ الطباعةِ',now.toLocaleDateString('ar-EG')],
     ['المشرفُ',currentSupervisorName,'عددُ أيامِ الفترةِ',totalDays+' يوم'],
   ];
   meta.forEach((row,i)=>{
