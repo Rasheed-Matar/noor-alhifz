@@ -668,18 +668,18 @@ select.form-input{cursor:pointer;}
     <!-- ═══ STATS (المتابعة اليومية) ═══ -->
     <div class="page-view" id="page-stats">
       <div class="page-header">
-        <div><div class="page-title">المتابعة اليومية</div><div class="page-subtitle">أداء محفّظيك ومتابعة تفاعلهم اليومي</div></div>
+        <div><div class="page-title">المتابعة اليومية</div><div class="page-subtitle">الحضور والحفظ والمراجعة يومياً، وترشيحات الاختبار أسبوعياً — مع تذكير بما ينقص</div></div>
       </div>
       <div class="stats-grid">
         <div class="stat-card green">
           <div class="stat-icon green"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg></div>
           <div class="stat-num" id="monStatActive">0</div>
-          <div class="stat-label">محفّظون تفاعلوا اليوم</div>
+          <div class="stat-label">سجّلوا حضوراً أو حفظاً اليوم</div>
         </div>
         <div class="stat-card coral">
           <div class="stat-icon coral"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg></div>
           <div class="stat-num" id="monStatInactive">0</div>
-          <div class="stat-label">لم يبدأوا التفاعل بعد</div>
+          <div class="stat-label">لم يسجّلوا شيئاً بعد</div>
         </div>
         <div class="stat-card gold">
           <div class="stat-icon gold"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg></div>
@@ -689,7 +689,8 @@ select.form-input{cursor:pointer;}
         <div class="stat-card blue">
           <div class="stat-icon blue"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div>
           <div class="stat-num" id="monStatNominations">0</div>
-          <div class="stat-label">ترشيحات اختبار</div>
+          <div class="stat-label">مجموع ترشيحات الاختبار هذا الأسبوع</div>
+          <div class="stat-sub" id="monWeekLabel" style="font-size:11px;color:#8a8a7a;margin-top:2px;"></div>
         </div>
       </div>
       <div class="card" style="margin-bottom:16px;">
@@ -710,11 +711,11 @@ select.form-input{cursor:pointer;}
           </div>
         </div>
         <div style="padding:10px 18px 0;font-size:12px;color:var(--ink2);">
-          يعرض الجدول ما سجّله كل محفّظ من حضور، حفظ، مراجعة، تقييمات، وترشيحات اختبار في اليوم المُختار.
+          الحضور والحفظ والمراجعة تخص اليوم المُختار، أما ترشيحات الاختبار فهي اختيارية ويُجمع عددها خلال الأسبوع (من السبت إلى الجمعة) ثم تعود إلى 0 مع بداية أسبوع جديد.
         </div>
         <div class="table-wrap">
           <table>
-            <thead><tr><th>المحفّظ</th><th>الحضور</th><th>الحفظ والمراجعة</th><th>تقييمات</th><th>ترشيحات اختبار</th><th>الحالة</th><th></th></tr></thead>
+            <thead><tr><th>المحفّظ</th><th>الحضور (يومي)</th><th>الحفظ والمراجعة (يومي)</th><th>ترشيحات الاختبار (أسبوعي)</th><th>الحالة</th><th></th></tr></thead>
             <tbody id="dailyMonitoringTable"></tbody>
           </table>
         </div>
@@ -1945,6 +1946,7 @@ function renderDailyMonitoring(){
   const teachers=getTeachers();
   const date=monSelectedDate;
 
+  const wk=monWeekRange(date);
   const rows=teachers.map(t=>{
     const attMap=t.monAttendance||{};
     const attCount=Object.keys(attMap).length;
@@ -1954,17 +1956,16 @@ function renderDailyMonitoring(){
     const entryLines=e => e.pagesLines ? e.pagesLines.totalLines : ((typeof computeQuranSpan==='function' && computeQuranSpan(e.surahNum,e.from,e.to))||{totalLines:0}).totalLines;
     const hifzLines=daySessions.reduce((a,s)=>a+(s.hifz||[]).reduce((aa,e)=>aa+entryLines(e),0),0);
     const murajaaLines=daySessions.reduce((a,s)=>a+(s.murajaa||[]).reduce((aa,e)=>aa+entryLines(e),0),0);
-    const evalMap=t.monEval||{};
-    const evalCount=Object.keys(evalMap).length;
-    const nominationsToday=(t.exams||[]).filter(e=>(e.nominatedAt||'').slice(0,10)===date).length;
-    const isActive=attCount>0 || hifzMurajaaFilled>0 || evalCount>0 || nominationsToday>0;
-    return {t, attCount, activeStudents, hifzMurajaaFilled, hifzLines, murajaaLines, evalCount, nominationsToday, isActive};
-  }).sort((a,b)=> (a.isActive===b.isActive) ? (b.hifzLines+b.murajaaLines)-(a.hifzLines+a.murajaaLines) : (a.isActive?1:-1));
+    const nominationsWeek=(t.exams||[]).filter(e=>{ const d=(e.nominatedAt||'').slice(0,10); return d>=wk.from && d<=wk.to; }).length;
+    const missing=[]; if(!attCount) missing.push('الحضور'); if(!hifzMurajaaFilled) missing.push('الحفظ والمراجعة');
+    const isActive=attCount>0 || hifzMurajaaFilled>0;
+    return {t, attCount, activeStudents, hifzMurajaaFilled, hifzLines, murajaaLines, nominationsWeek, missing, isActive};
+  }).sort((a,b)=> (a.missing.length===b.missing.length) ? (b.hifzLines+b.murajaaLines)-(a.hifzLines+a.murajaaLines) : (b.missing.length-a.missing.length));
 
   const activeCount=rows.filter(r=>r.isActive).length;
   const inactiveCount=rows.length-activeCount;
   const totalLines=rows.reduce((a,r)=>a+r.hifzLines+r.murajaaLines,0);
-  const totalNominations=rows.reduce((a,r)=>a+r.nominationsToday,0);
+  const totalNominations=rows.reduce((a,r)=>a+r.nominationsWeek,0);
   const setTxt=(id,v)=>{const el=document.getElementById(id); if(el) el.textContent=v;};
   setTxt('monStatActive',activeCount);
   setTxt('monStatInactive',inactiveCount);
@@ -1972,9 +1973,10 @@ function renderDailyMonitoring(){
     ? (totalLines>0 ? formatQuranSpan({pages:Math.floor(totalLines/15), remLines:totalLines%15}) : '0')
     : totalLines);
   setTxt('monStatNominations',totalNominations);
+  setTxt('monWeekLabel','الأسبوع: '+wk.from+' ← '+wk.to);
 
   if(!rows.length){
-    tb.innerHTML='<tr><td colspan="7"><div class="empty-state">لم يُسنَد إليك أي محفّظ بعد</div></td></tr>';
+    tb.innerHTML='<tr><td colspan="6"><div class="empty-state">لم يُسنَد إليك أي محفّظ بعد</div></td></tr>';
     return;
   }
 
@@ -1986,26 +1988,40 @@ function renderDailyMonitoring(){
          <span style="font-size:11px;color:var(--ink2);">${[r.hifzLines?`حفظ: ${fmtLines(r.hifzLines)}`:'', r.murajaaLines?`مراجعة: ${fmtLines(r.murajaaLines)}`:''].filter(Boolean).join(' — ')}</span>`
       : `<span class="badge badge-red">لم يُسجَّل</span>`;
     const attBadge = r.attCount>0 ? `<span class="badge badge-green">${r.attCount}/${r.activeStudents}</span>` : `<span class="badge badge-red">لم يُسجَّل</span>`;
-    const statusBadge = r.isActive ? `<span class="badge badge-green">✓ نشط اليوم</span>` : `<span class="badge badge-red">لم يبدأ بعد</span>`;
-    const reminderBtn = r.isActive ? '' : `<button class="td-btn msg" onclick="sendActivityReminder('${t.id}')">تذكير</button>`;
-    return `<tr style="${r.isActive?'':'background:#fdf3f2;'}">
+    const statusBadge = !r.missing.length ? `<span class="badge badge-green">✓ مكتمل</span>` : `<span class="badge badge-red">ناقص: ${r.missing.length}</span><div style="font-size:11px;color:#a33;margin-top:3px;">${r.missing.join('، ')}</div>`;
+    const reminderBtn = !r.missing.length ? '' : `<button class="td-btn msg" onclick="sendActivityReminder('${t.id}')">تذكير</button>`;
+    return `<tr style="${!r.missing.length?'':'background:#fdf3f2;'}">
       <td><div class="teacher-info"><div class="teacher-avatar">${ini(t.name)}</div><div><div class="teacher-name">${t.name}</div><div class="teacher-id">${t.circle||'—'}</div></div></div></td>
       <td>${attBadge}</td>
       <td>${hifzMurajaaBadge}</td>
-      <td>${r.evalCount>0?`<span class="badge badge-green">${r.evalCount}</span>`:`<span class="badge badge-red">لم يُسجَّل</span>`}</td>
-      <td>${r.nominationsToday>0?`<span class="badge badge-green">${r.nominationsToday}</span>`:`<span class="badge badge-red">لا يوجد</span>`}</td>
+      <td><span class="badge ${r.nominationsWeek>0?'badge-green':'badge-gold'}">${r.nominationsWeek}</span></td>
       <td>${statusBadge}</td>
       <td><div class="td-action">${reminderBtn}</div></td>
     </tr>`;
   }).join('');
 }
 
+// الأسبوع (سبت → جمعة) الذي يقع فيه التاريخ المعطى
+function monWeekRange(iso){
+  const m=String(iso).match(/^(\d{4})-(\d{2})-(\d{2})/); const d=m?new Date(+m[1],+m[2]-1,+m[3]):new Date();
+  const back=(d.getDay()+1)%7; // السبت=0 … الجمعة=6
+  const st=new Date(d); st.setDate(d.getDate()-back);
+  const en=new Date(st); en.setDate(st.getDate()+6);
+  const f=x=>`${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,'0')}-${String(x.getDate()).padStart(2,'0')}`;
+  return {from:f(st),to:f(en)};
+}
+// تذكير بالنقص فقط: ما لم يُدخله المحفّظ من (الحضور، الحفظ والمراجعة) — الترشيح للاختبار اختياري فلا يُذكَّر به
 function sendActivityReminder(uid){
   const t=allUsers.find(x=>x.id===uid); if(!t){ toast('⚠️ تعذّر العثور على المحفّظ'); return; }
   if(!t.phone){ toast('⚠️ لا يوجد رقم هاتف لهذا المحفظ'); return; }
-  const dateLabel=monSelectedDate===todayISO()?'اليوم':monSelectedDate;
-  const msg=`السلام عليكم ${t.name}،\nنلاحظ أنه لم يتم تسجيل أي حضور أو حفظ أو مراجعة لحلقتكم ${dateLabel} حتى الآن.\nنرجو تحديث صفحتكم في أقرب وقت. بارك الله فيكم 🌿`;
-  openWA(t.phone,msg);
+  const date=monSelectedDate, dateLabel=date===todayISO()?'اليوم':date;
+  const att=Object.keys(t.monAttendance||{}).length;
+  const hifz=(t.monSessions||[]).filter(s=>(s.hifz||[]).length>0||(s.murajaa||[]).length>0).length;
+  const lines=[];
+  if(!att) lines.push(`• تسجيل حضور الطلاب (${dateLabel})`);
+  if(!hifz) lines.push(`• تسجيل الحفظ والمراجعة (${dateLabel})`);
+  if(!lines.length){ toast('✅ لا يوجد نقص لدى هذا المحفّظ'); return; }
+  openWA(t.phone,`السلام عليكم ${t.name}،\nنلاحظ أن المطلوب التالي لم يُسجَّل بعد في حلقتكم:\n${lines.join('\n')}\nنرجو استكماله في أقرب وقت. بارك الله فيكم 🌿`);
 }
 
 // ════════════════════════════════════════
