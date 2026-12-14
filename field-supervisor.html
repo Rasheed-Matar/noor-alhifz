@@ -545,17 +545,19 @@ select.form-input{cursor:pointer;}
         <div class="stat-card gold" onclick="showPage('students')">
           <div class="stat-icon gold"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg></div>
           <div class="stat-num" id="dStatStudents">0</div>
-          <div class="stat-label">إجمالي الطلاب</div>
+          <div class="stat-label">عدد الطلاب</div>
         </div>
-        <div class="stat-card coral" onclick="showPage('requests')">
+        <div class="stat-card coral" onclick="showPage('students')">
           <div class="stat-icon coral"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8h1a4 4 0 010 8h-1"/><path d="M2 8h16v9a4 4 0 01-4 4H6a4 4 0 01-4-4V8z"/></svg></div>
-          <div class="stat-num" id="dStatPending">0</div>
-          <div class="stat-label">طلبات معلّقة</div>
+          <div class="stat-num" id="dStatAttend">0/0</div>
+          <div class="stat-label">حضور الطلاب اليوم من المسجّلين</div>
+          <div class="stat-sub" id="dStatAttendPct" style="font-size:11px;color:#8a8a7a;margin-top:2px;"></div>
         </div>
-        <div class="stat-card blue" onclick="showPage('teacherAtt')">
+        <div class="stat-card blue" onclick="showPage('quality')">
           <div class="stat-icon blue"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M9 16l2 2 4-4"/></svg></div>
-          <div class="stat-num" id="dStatPresent">0</div>
-          <div class="stat-label">حضروا اليوم</div>
+          <div class="stat-num" id="dStatExams">…</div>
+          <div class="stat-label">الاختبارات (الكلي)</div>
+          <div class="stat-sub" id="dStatExamsSub" style="font-size:11px;color:#8a8a7a;margin-top:2px;">متفرّق — · مجتمع —</div>
         </div>
       </div>
       <div class="card">
@@ -1346,6 +1348,32 @@ function showPage(page){
   if(page==='reports') initFsReportsPage();
 }
 
+// ── عدّاد الاختبارات في الرئيسية (الكلي / المتفرّق / المجتمع) لطلاب محفّظيّ ──
+let _dashExamCache={key:'',at:0,total:null,scattered:0,combined:0}, _dashExamBusy=false;
+function paintDashExams(){
+  const c=_dashExamCache, t=document.getElementById('dStatExams'), sub=document.getElementById('dStatExamsSub');
+  if(!t||!sub) return;
+  if(c.total===null){ t.textContent='…'; sub.textContent='متفرّق — · مجتمع —'; return; }
+  t.textContent=c.total; sub.textContent='متفرّق '+c.scattered+' · مجتمع '+c.combined;
+}
+async function refreshDashExams(force){
+  const ids=getTeachers().map(t=>t.id).sort(), key=ids.join(',');
+  if(!ids.length){ _dashExamCache={key,at:Date.now(),total:0,scattered:0,combined:0}; paintDashExams(); return; }
+  if(_dashExamBusy) return;
+  if(!force && _dashExamCache.key===key && Date.now()-_dashExamCache.at<60000){ paintDashExams(); return; }
+  _dashExamBusy=true;
+  try{
+    const seen=new Map();
+    for(let i=0;i<ids.length;i+=10){
+      const snap=await db.collection('examResults').where('teacherId','in',ids.slice(i,i+10)).get();
+      snap.docs.forEach(d=>seen.set(d.id,d.data()));
+    }
+    let sc=0,cb=0; seen.forEach(r=>{ if(r.type==='combined') cb++; else sc++; });
+    _dashExamCache={key,at:Date.now(),total:seen.size,scattered:sc,combined:cb};
+  }catch(e){ console.warn('dash exams',e); _dashExamCache.at=Date.now(); }
+  _dashExamBusy=false; paintDashExams();
+}
+
 // ── الجرس: الطلبات المعلّقة (إضافة/حذف طلاب) — النقر على أي طلب يفتح صفحة معالجة الطلبات ──
 function fsEsc(v){ return String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 function renderNotifBell(){
@@ -1379,17 +1407,21 @@ document.addEventListener('click',e=>{
 
 function renderDashboard(){
   const teachers=getTeachers();
-  const allStudents=getAllStudents();
   const pendingDeletes=getPendingDeleteRequests();
   const pendingAdds=getPendingAddStudentRequests();
   const today=todayISO();
-  let presentToday=0;
-  teachers.forEach(t=>{ if((t.teacherAttendance||{})[today]==='present') presentToday++; });
+  let activeCount=0, presentStudents=0;
+  teachers.forEach(t=>{
+    const act=(t.students||[]).filter(s=>!s.archived), ta=t.todayAttendance||{};
+    activeCount+=act.length;
+    presentStudents+=act.filter(s=>ta[s.id]==='present'||ta[s.id]==='late').length;
+  });
 
   document.getElementById('dStatTeachers').textContent=teachers.length;
-  document.getElementById('dStatStudents').textContent=allStudents.length;
-  document.getElementById('dStatPending').textContent=pendingDeletes.length+pendingAdds.length;
-  document.getElementById('dStatPresent').textContent=presentToday+'/'+teachers.length;
+  document.getElementById('dStatStudents').textContent=activeCount;
+  document.getElementById('dStatAttend').textContent=presentStudents+'/'+activeCount;
+  document.getElementById('dStatAttendPct').textContent=activeCount?('نسبة الحضور '+Math.round(presentStudents*100/activeCount)+'%'):'';
+  refreshDashExams();
 
   const reqBadge=document.getElementById('navReqBadge');
   const totalPending=pendingDeletes.length+pendingAdds.length;
