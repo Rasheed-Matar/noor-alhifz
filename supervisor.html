@@ -473,6 +473,22 @@ select.form-input{cursor:pointer;}
 .sd-row select,.sd-act select{padding:4px 6px;border-radius:8px;border:1.5px solid var(--border);font-family:inherit;font-size:11.5px;max-width:130px;}
 .sd-act{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;align-items:center;}
 .sd-empty{color:#9aa;font-size:12px;padding:8px 0;}
+.nav-notif-count{position:absolute;top:-5px;left:-5px;min-width:17px;height:17px;padding:0 4px;background:#e63946;color:#fff;border-radius:9px;font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center;border:2px solid var(--em);box-sizing:content-box;line-height:1;}
+.notif-panel{position:fixed;top:58px;left:12px;width:min(380px,calc(100vw - 24px));max-height:70vh;background:#fff;color:#1a2a1f;border-radius:14px;box-shadow:0 12px 40px rgba(0,0,0,.25);z-index:3000;display:none;flex-direction:column;overflow:hidden;border:1px solid #e3ebe5;}
+.notif-panel.open{display:flex;}
+.np-head{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-bottom:1px solid #eef2ee;font-weight:800;font-size:14px;}
+.np-head button{background:none;border:none;color:var(--em);font-family:inherit;font-size:12px;font-weight:700;cursor:pointer;padding:4px 6px;}
+.np-head button:disabled{color:#aaa;cursor:default;}
+.np-list{overflow-y:auto;flex:1;}
+.np-item{display:flex;gap:10px;padding:11px 14px;border-bottom:1px solid #f1f4f1;cursor:pointer;align-items:flex-start;}
+.np-item:hover{background:#f6faf7;}
+.np-item .np-dot{width:8px;height:8px;border-radius:50%;background:#e63946;margin-top:6px;flex-shrink:0;}
+.np-item .np-from{font-size:12px;font-weight:800;color:var(--em);}
+.np-item .np-text{font-size:13px;line-height:1.55;white-space:pre-wrap;word-break:break-word;}
+.np-item .np-time{font-size:11px;color:#8a9a8a;margin-top:2px;}
+.np-empty{padding:28px 14px;text-align:center;color:#8a9a8a;font-size:13px;}
+.np-foot{padding:10px 14px;border-top:1px solid #eef2ee;background:#f8fbf9;font-size:12.5px;}
+.np-foot a{color:var(--em);font-weight:800;cursor:pointer;}
 </style>
 </head>
 <body>
@@ -502,15 +518,16 @@ select.form-input{cursor:pointer;}
   </div>
   <div class="topnav-left">
     <span class="nav-date" id="navDate"></span>
-    <button class="nav-notif" onclick="showPage('requests')">
+    <button class="nav-notif" id="navBellBtn" onclick="toggleNotifPanel(event)" aria-label="الإشعارات">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>
-      <span class="nav-notif-dot" id="navNotifDot" style="display:none;"></span>
+      <span class="nav-notif-count" id="navNotifCount" style="display:none;">0</span>
     </button>
     <div class="nav-user" onclick="showPage('settings')">
       <div class="nav-avatar" id="navAvatar">م</div>
     </div>
   </div>
 </nav>
+<div class="notif-panel" id="notifPanel"></div>
 
 <div class="layout">
 
@@ -1774,6 +1791,11 @@ const uidGen = () => '_'+Math.random().toString(36).slice(2,10)+Date.now().toStr
 let currentUser=null, allUsers=[], unsubUsers=null, unsubData=[];
 let pwResetRequests=[], unsubPwResetRequests=null;
 let unsubIncomingMsgs=null, incomingTeacherMessages=[];
+// إشعارات المشرفين الميدانيين (إضافة/حذف طالب، حضور محفّظ...) تظهر في الجرس فقط وتُحذف بعد قراءتها،
+// أما رسائل المحفّظين الحقيقية فتبقى في صفحة الرسائل
+function isAdminNotice(m){ return m.kind==='notification' || m.fromRole==='fieldSupervisor'; }
+function adminNotices(){ return (incomingTeacherMessages||[]).filter(m=>isAdminNotice(m)&&!m.read); }
+function adminMsgs(){ return (incomingTeacherMessages||[]).filter(m=>!isAdminNotice(m)); }
 let currentSupervisorName='المشرف';
 let allExamResultsFull=[], unsubExamResultsFull=null;
 let sentMessages=[];
@@ -1914,7 +1936,11 @@ function startListening(){
         });
       }
       firstMsgLoad=false;
+      // تنظيف تلقائي لأي إشعار قديم معلَّم كمقروء (وسجلّ الإشعارات المتراكم)
+      const stale=snap.docs.filter(d=>{ const x=d.data(); return isAdminNotice(x)&&x.read; });
+      if(stale.length){ const b=db.batch(); stale.slice(0,400).forEach(d=>b.delete(d.ref)); b.commit().catch(()=>{}); }
       renderIncomingMessages();
+      renderNotifBell();
       if(typeof renderDashboard==='function') renderDashboard();
     },e=>console.log('appMessages err',e));
   }
@@ -2826,16 +2852,11 @@ function renderDashboard(){
   document.getElementById('dStatSessions').textContent=weekSessions;
   document.getElementById('dStatPending').textContent=pwResetRequests.length;
 
-  const navDot=document.getElementById('navNotifDot');
   const reqBadge=document.getElementById('navReqBadge');
-  // إشعارات المشرفين الميدانيين (حضور/غياب محفّظ، إضافة/حذف طالب) تصل عبر appMessages
-  // بنفس آلية رسائل المحفّظين، فتُحتسَب هنا أيضاً ضمن شارة الجرس — لا تُحتسَب ردود
-  // المحفّظين العادية هنا حتى لا يتغيّر السلوك الحالي لتلك الرسائل بلا داعٍ
-  const fsUnread=(incomingTeacherMessages||[]).filter(m=>!m.read && m.fromRole==='fieldSupervisor').length;
-  const totalPending=pwResetRequests.length+fsUnread;
-  if(totalPending){
-    navDot.style.display='block'; reqBadge.style.display='inline-block'; reqBadge.textContent=totalPending;
-  } else { navDot.style.display='none'; reqBadge.style.display='none'; }
+  const totalPending=pwResetRequests.length;
+  if(totalPending){ reqBadge.style.display='inline-block'; reqBadge.textContent=totalPending; }
+  else { reqBadge.style.display='none'; }
+  renderNotifBell();
 
   renderDashTeams();
 
@@ -3910,14 +3931,15 @@ function renderIncomingMessages(){
   const countEl=document.getElementById('incomingMsgCount');
   const dot=document.getElementById('msgUnreadDot');
   if(!wrap) return;
-  const unreadCount=incomingTeacherMessages.filter(m=>!m.read).length;
-  countEl.textContent=incomingTeacherMessages.length?`(${incomingTeacherMessages.length}${unreadCount?` · ${unreadCount} غير مقروءة`:''})`:'';
+  const msgsList=adminMsgs();
+  const unreadCount=msgsList.filter(m=>!m.read).length;
+  countEl.textContent=msgsList.length?`(${msgsList.length}${unreadCount?` · ${unreadCount} غير مقروءة`:''})`:'';
   dot.style.display=unreadCount?'block':'none';
-  if(!incomingTeacherMessages.length){
-    wrap.innerHTML='<div class="empty-state">لا توجد رسائل أو إشعارات واردة بعد</div>';
+  if(!msgsList.length){
+    wrap.innerHTML='<div class="empty-state">لا توجد رسائل واردة بعد — إشعارات المشرفين الميدانيين في الجرس 🔔</div>';
     return;
   }
-  wrap.innerHTML=incomingTeacherMessages.map(m=>{
+  wrap.innerHTML=msgsList.map(m=>{
     const time=m.createdAt?.toDate?m.createdAt.toDate().toLocaleString('ar',{hour:'2-digit',minute:'2-digit',day:'numeric',month:'short'}):'';
     return `<div class="sent-item" style="align-items:flex-start;${m.read?'':'background:rgba(230,57,70,.05);'}cursor:pointer;" onclick="markMsgRead('${m.id}')">
       <div class="sent-icon" style="background:${m.read?'#e8f5ee':'#fde8e8'};">${m.read?'📨':'🔴'}</div>
@@ -3935,6 +3957,67 @@ function markMsgRead(id){
   if(!m||m.read) return;
   db.collection('appMessages').doc(id).update({read:true}).catch(e=>console.warn('markRead err',e));
 }
+
+async function dismissAllNotices(){
+  const list=adminNotices(); if(!list.length) return;
+  const ids=new Set(list.map(m=>m.id));
+  const backup=incomingTeacherMessages.slice();
+  incomingTeacherMessages=incomingTeacherMessages.filter(m=>!ids.has(m.id));
+  renderNotifBell();
+  try{
+    for(let i=0;i<list.length;i+=400){
+      const b=db.batch();
+      list.slice(i,i+400).forEach(m=>b.delete(db.collection('appMessages').doc(m.id)));
+      await b.commit();
+    }
+    toast('✅ تم مسح الإشعارات المقروءة');
+  }catch(e){
+    incomingTeacherMessages=backup; renderNotifBell();
+    toast('⚠️ تعذّر مسح الإشعارات: '+e.message);
+  }
+}
+function dismissNotice(id){
+  const backup=incomingTeacherMessages.slice();
+  incomingTeacherMessages=incomingTeacherMessages.filter(m=>m.id!==id);
+  renderNotifBell();
+  db.collection('appMessages').doc(id).delete().catch(e=>{ incomingTeacherMessages=backup; renderNotifBell(); console.warn('dismiss err',e); });
+}
+
+// ── مركز الإشعارات (الجرس) ──
+function renderNotifBell(){
+  const cnt=document.getElementById('navNotifCount');
+  const panel=document.getElementById('notifPanel');
+  if(!cnt||!panel) return;
+  const msgsUn=adminMsgs().filter(m=>!m.read);
+  const unread=[...adminNotices(),...msgsUn].sort((a,b)=>(b.createdAt?.toMillis?b.createdAt.toMillis():0)-(a.createdAt?.toMillis?a.createdAt.toMillis():0));
+  if(unread.length){ cnt.style.display='flex'; cnt.textContent=unread.length>99?'99+':unread.length; }
+  else cnt.style.display='none';
+  if(!panel.classList.contains('open')) return;
+  const shown=unread.slice(0,40);
+  const items=shown.map(m=>{
+    const time=m.createdAt?.toDate?m.createdAt.toDate().toLocaleString('ar',{hour:'2-digit',minute:'2-digit',day:'numeric',month:'short'}):'';
+    const who=(isAdminNotice(m)?'':'📨 رسالة من ')+(m.fromRole==='fieldSupervisor'?'مشرف ميداني — ':'')+(m.fromName||'محفّظ');
+    return `<div class="np-item" data-id="${certEsc(m.id)}" data-msg="${isAdminNotice(m)?'':'1'}"><span class="np-dot"></span><div style="flex:1;min-width:0;"><div class="np-from">${certEsc(who)}</div><div class="np-text">${certEsc(m.text||'')}</div><div class="np-time">${certEsc(time)}</div></div></div>`;
+  }).join('');
+  panel.innerHTML=`<div class="np-head"><span>🔔 الإشعارات${unread.length?` (${unread.length})`:''}</span><button id="npReadAll" ${unread.length?'':'disabled'}>مسح الكل (تمت القراءة)</button></div>
+    <div class="np-list">${items||'<div class="np-empty">لا توجد إشعارات جديدة 🎉</div>'}${unread.length>shown.length?`<div class="np-empty">+${unread.length-shown.length} إشعار آخر — استخدم «مسح الكل (تمت القراءة)»</div>`:''}</div>
+    <div class="np-foot"><a id="npGoReq">فتح صفحة الرسائل (المراسلات)</a></div>`;
+  const ra=document.getElementById('npReadAll'); if(ra) ra.onclick=()=>{ adminMsgs().filter(m=>!m.read).forEach(m=>markMsgRead(m.id)); dismissAllNotices(); };
+  const gr=document.getElementById('npGoReq'); if(gr) gr.onclick=()=>{ closeNotifPanel(); showPage('messages'); };
+  panel.querySelectorAll('.np-item').forEach(el=>el.onclick=()=>{ if(el.dataset.msg==='1'){ markMsgRead(el.dataset.id); closeNotifPanel(); showPage('messages'); } else dismissNotice(el.dataset.id); });
+}
+function toggleNotifPanel(ev){
+  if(ev) ev.stopPropagation();
+  const p=document.getElementById('notifPanel');
+  p.classList.toggle('open');
+  renderNotifBell();
+}
+function closeNotifPanel(){ const p=document.getElementById('notifPanel'); if(p) p.classList.remove('open'); }
+document.addEventListener('click',e=>{
+  const p=document.getElementById('notifPanel');
+  if(p && p.classList.contains('open') && !p.contains(e.target)) closeNotifPanel();
+});
+
 
 // ════════════════════════════════════════
 //  STATS
