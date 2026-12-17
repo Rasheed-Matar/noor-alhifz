@@ -3467,7 +3467,7 @@ async function sgBuild(){
       st.hifz.entries=take(hw.hifz); st.murajaa.entries=take(hw.murajaa);
       st.hifz.score='ممتاز'; st.murajaa.score='ممتاز';
     }
-    { const xs=studentExamState(s); if(xs.hold&&!st.hifz.entries.length) st.hifz.lock=examHoldMessage(s,xs); }
+    { const xs=studentExamState(s); if(xs.hold){ st.hold=true; if(!st.hifz.entries.length) st.hifz.lock=examHoldMessage(s,xs); } }
     if(absent) sgAbsentIds.push(s.id);
     SG.g[s.id]=st;
   });
@@ -3517,11 +3517,16 @@ function sgCell(ns,sid,type){
   const c=st[type];
   if(!_sgOpts) _sgOpts=SG_OPTS();
   if(type==='hifz'&&c.lock&&!c.entries.length) return `<div class="sg-lock">🔒 ${sgEsc(c.lock)}</div>`;
-  const hifzNums=(type==='hifz'&&!c.all)?studentHifzSurahNums(students.find(x=>x.id===sid)):null;
+  const _stu2=students.find(x=>x.id===sid);
+  let hifzNums=null;
+  if(!c.all){
+    if(type==='hifz') hifzNums=studentHifzSurahNums(_stu2);
+    else if(type==='murajaa'&&_stu2){ const xs2=studentExamState(_stu2); if(xs2.next&&(xs2.hold||st.hold)) hifzNums=examMurajaaSegments(xs2.next).map(g=>g.surahNum); }
+  }
   const ents=c.entries.map((e,i)=>{
     const s=sgSurah(e.surahNum), max=s?s.ayahs:286;
     const bad=!sgEntOK(e);
-    const optsHtml=(type==='hifz'&&hifzNums)?hifzSurahOptionsHtml(hifzNums,e.surahNum,'num'):_sgOpts.replace(`value="${e.surahNum}"`,`value="${e.surahNum}" selected`);
+    const optsHtml=hifzNums?hifzSurahOptionsHtml(hifzNums,e.surahNum,'num'):_sgOpts.replace(`value="${e.surahNum}"`,`value="${e.surahNum}" selected`);
     return `<div class="sg-ent">
       <select onchange="sgSet('${ns}','${sid}','${type}',${i},'surahNum',this.value)">${optsHtml}</select>
       <span class="sg-fld">من<input type="number" min="1" max="${max}" value="${e.from}" ${bad?'style="border-color:var(--red)"':''} onchange="sgSet('${ns}','${sid}','${type}',${i},'from',this.value)" aria-label="من آية"></span>
@@ -3550,6 +3555,17 @@ function sgDel(ns,sid,type,i){ SG[ns][sid][type].entries.splice(i,1); sgRefresh(
 function sgScore(sid,type,n){ SG.g[sid][type].score=n; sgRefresh('g',sid,type); const r=document.getElementById('sgr-'+sid); if(r) r.classList.remove('err'); }
 async function sgAdd(ns,sid,type){
   const c=SG[ns][sid][type]; let pos;
+  const _stu=students.find(x=>x.id===sid), _xs=_stu?studentExamState(_stu):null;
+  if(type==='murajaa'&&_xs&&_xs.next&&(_xs.hold||SG[ns][sid].hold)){ // أثناء الاختبار: المراجعة داخل سور الاختبار فقط
+    try{ await ensureSessionsForStudent(sid); }catch(e){}
+    const l=c.entries.length?c.entries[c.entries.length-1]:null;
+    pos=sgExamNextPos(sid,_xs.next,l?{surahNum:l.surahNum,to:l.to}:null);
+    if(!pos){ toast('⚠️ لا محفوظ ضمن سور الاختبار للمراجعة بعد','error'); return; }
+    if(ns==='g'&&!c.score) c.score='ممتاز';
+    const s0=sgSurah(pos.surahNum);
+    c.entries.push({surahNum:String(pos.surahNum),from:pos.from,to:Math.min(pos.from,s0?s0.ayahs:pos.from)});
+    sgRefresh(ns,sid,type); return;
+  }
   if(c.entries.length){ // استكمال بعد آخر مقطع في الخلية نفسها
     const l=c.entries[c.entries.length-1];
     pos=sgPosAfter(l.surahNum,l.to,type,null)||{surahNum:Number(l.surahNum),from:l.to};
@@ -3661,7 +3677,7 @@ async function openHwDraft(ids,all){
       const prevLines=(prev.murajaa||[]).reduce((a,e)=>a+sgLines(e),0);
       const base=(s.hwRateMurajaa>0)?s.hwRateMurajaa:(prev.hold?Math.round(prevLines/2):prevLines);
       st.hold=holdMsg; st.hifz.lock=holdMsg;
-      st.murajaa.entries=base>0?sgSpanEntries(sid,'murajaa',base*2):(prev.murajaa||[]).map(e=>({surahNum:String(e.surahNum),from:Number(e.from),to:Number(e.to)}));
+      st.murajaa.entries=base>0?sgExamSpanEntries(sid,base*2,xs.next):(prev.murajaa||[]).map(e=>({surahNum:String(e.surahNum),from:Number(e.from),to:Number(e.to)}));
       SG.h[sid]=st; return;
     }
     [['hifz',s.hwRateHifz],['murajaa',s.hwRateMurajaa]].forEach(([type,rate])=>{
@@ -4783,6 +4799,55 @@ function setHifzSurahValue(val){
   }
   const opt=[...sel.options].find(o=>o.value.split('|')[0]===num);
   if(opt) sel.value=opt.value;
+}
+
+// ════════════════════════════════════════
+//  مراجعة الاختبار: أثناء الاختبار تنحصر المراجعة (المضاعفة) في سور/آيات الاختبار نفسه
+// ════════════════════════════════════════
+// مقاطع الاختبار: كل سور الاختبار كاملةً (من أعلى سورة إلى أدناها) بترتيب المراجعة، والآيات تصاعدية
+function examMurajaaSegments(item){
+  const bottomS=JUZ_START_SURAH[item.min];
+  let topS=114;
+  if(item.max<30) topS=JUZ_START_SURAH[item.max+1]-(JUZ_MID_START.has(item.max+1)?0:1);
+  const segs=[];
+  for(let n=topS;n>=bottomS;n--){ const s=sgSurah(n); if(s) segs.push({surahNum:n,from:1,to:s.ayahs}); }
+  return segs;
+}
+// مراجعة الاختبار تشمل كل سور الاختبار
+function examSegsMemorized(item,sid){ return examMurajaaSegments(item); }
+function examPosAfter(segs,surahNum,to){
+  surahNum=Number(surahNum); to=Number(to);
+  const i=segs.findIndex(g=>g.surahNum===surahNum);
+  if(i<0) return {surahNum:segs[0].surahNum,from:segs[0].from};
+  const g=segs[i];
+  if(to<g.from-1) return {surahNum,from:g.from};
+  if(to<g.to) return {surahNum,from:Math.max(to+1,g.from)};
+  const nx=segs[i+1]||segs[0];
+  return {surahNum:nx.surahNum,from:nx.from};
+}
+function sgExamNextPos(sid,item,lastOv){
+  const segs=examSegsMemorized(item,sid); if(!segs.length) return null;
+  const last=lastOv||sgLastEnd(sid,'murajaa');
+  return last?examPosAfter(segs,last.surahNum,last.to):{surahNum:segs[0].surahNum,from:segs[0].from};
+}
+function sgExamSpanEntries(sid,lines,item){
+  const segs=examSegsMemorized(item,sid); if(!segs.length) return [];
+  let pos=sgExamNextPos(sid,item), remaining=lines, out=[];
+  for(let k=0;k<=segs.length&&pos&&remaining>0;k++){
+    const g=segs.find(x=>x.surahNum===pos.surahNum); if(!g) break;
+    if(out.some(e=>e.surahNum===String(g.surahNum))) break;
+    let to=pos.from, got=0, reached=false;
+    for(;to<=g.to;to++){
+      got=(computeQuranSpan(g.surahNum,pos.from,to)||{}).totalLines||0;
+      if(got>=remaining){reached=true;break;}
+    }
+    if(!reached) to=g.to;
+    out.push({surahNum:String(g.surahNum),from:pos.from,to});
+    remaining-=got;
+    if(reached) break;
+    pos=examPosAfter(segs,g.surahNum,to);
+  }
+  return out;
 }
 
 function renderExamStudentSelect(){
