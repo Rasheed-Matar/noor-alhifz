@@ -316,17 +316,18 @@ tr:hover td{background:#fdf9f2;}
           </select>
         </div>
         <div id="manDueInfo"></div>
+        <div id="manChoiceHint" style="display:none;"></div>
         <div class="form-grid">
           <div class="form-group">
             <label class="form-label">نوع الاختبار <span>*</span></label>
-            <select class="form-input" id="manType" disabled>
+            <select class="form-input" id="manType" onchange="onManTypeChange()">
               <option value="scattered">متفرّق</option>
               <option value="combined">مجتمع</option>
             </select>
           </div>
           <div class="form-group">
             <label class="form-label">الجزء / الأجزاء <span>*</span></label>
-            <select class="form-input" id="manJuz"></select>
+            <select class="form-input" id="manJuz" onchange="updateManChoiceHint()"></select>
           </div>
         </div>
         <div style="text-align:center;margin-top:8px;">
@@ -1036,8 +1037,6 @@ function openExamBuilderManual(){
   const teacher=allTeachers.find(t=>t.id===teacherId);
   const td=allTeacherData[teacherId]||{};
   const student=(td.students||[]).find(s=>s.id===studentId);
-  { const d=student?manDueState(teacherId,student).next:null;
-    if(!d||d.key!==examKeyOf(type,juzNum)){ toast('⚠️ هذا ليس الاختبار المستحق للطالب حسب التسلسل','error'); renderManJuz(); return; } }
 
   pendingExam={
     nominationId: uid(),
@@ -1721,6 +1720,17 @@ function examKeyOf(type,juzNum){
   if(type==='combined'&&p.length===2) return 'c:'+Math.max(...p)+'-'+Math.min(...p);
   return 's:'+p[0];
 }
+// اجتياز اختبار مجتمع (مثل 30-28) يغطي ما دونه: المتفرّق لكل جزء ضمن المدى، وأي مجتمع مداه داخل مداه
+function examExpandPassed(set){
+  const out=new Set(set);
+  set.forEach(k=>{
+    const m=/^c:(\d+)-(\d+)$/.exec(k); if(!m) return;
+    const hi=+m[1], lo=+m[2];
+    for(let n=lo;n<=hi;n++) out.add('s:'+n);
+    examSequence().forEach(it=>{ if(it.type==='combined'&&it.max<=hi&&it.min>=lo) out.add(it.key); });
+  });
+  return out;
+}
 function manDueState(tid,s){
   const td=allTeacherData[tid]||{}, seq=examSequence();
   const mine=r=>r.studentId===s.id||(r.studentName&&r.studentName===s.name);
@@ -1729,14 +1739,23 @@ function manDueState(tid,s){
   const passed=new Set();
   results.forEach(r=>{ if(r.passed) passed.add(examKeyOf(r.type,r.juzNum)); });
   nomin.forEach(e=>{ if(e.status==='passed') passed.add(examKeyOf(e.type,e.juzNum)); });
-  let j=parseInt(s.juz,10); if(!(j>0)) j=passed.has('s:1')?0:31;
-  const slack=passed.size?1:0;
-  const next=seq.find(it=>!passed.has(it.key)&&!(it.min>j+slack))||null;
-  const pend=nomin.find(e=>e.status==='pending'||e.status==='scheduled')||null;
+  const passedRaw=passed; const passedAll=examExpandPassed(passedRaw);
+  let j=parseInt(s.juz,10); if(!(j>0)) j=passedAll.has('s:1')?0:31;
+  const slack=passedAll.size?1:0;
+  const next=seq.find(it=>!passedAll.has(it.key)&&!(it.min>j+slack))||null;
+  const pend=nomin.find(e=>(e.status==='pending'||e.status==='scheduled')&&!passedAll.has(examKeyOf(e.type,e.juzNum)))||null;
   const failed=!!next&&(results.some(r=>!r.passed&&examKeyOf(r.type,r.juzNum)===next.key));
-  const upcoming=next?seq.filter(it=>!passed.has(it.key)&&!(it.min>j+slack)&&it.key!==next.key).slice(0,3):[];
+  const upcoming=next?seq.filter(it=>!passedAll.has(it.key)&&!(it.min>j+slack)&&it.key!==next.key).slice(0,3):[];
   return {next,pend,failed,upcoming};
 }
+// قائمة الأجزاء حسب النوع المختار (كل الأجزاء، دون قفل)
+function fillManJuzList(type,selectNum){
+  const juzSel=document.getElementById('manJuz');
+  const list=type==='scattered'?SCATTERED_JUZ:COMBINED_JUZ;
+  juzSel.innerHTML=list.map(j=>`<option value="${j.num}|${j.name}">الجزء ${j.num} — ${j.name}</option>`).join('');
+  if(selectNum!=null){ const m=[...juzSel.options].find(o=>o.value.split('|')[0]===String(selectNum)); if(m) juzSel.value=m.value; }
+}
+// عند اختيار الطالب: يُقترح الاختبار المستحق حسب التسلسل ويبقى كل شيء قابلاً للتغيير
 function renderManJuz(){
   const typeSel=document.getElementById('manType'), juzSel=document.getElementById('manJuz');
   const info=document.getElementById('manDueInfo'), btn=document.getElementById('manStartBtn');
@@ -1744,23 +1763,48 @@ function renderManJuz(){
   const td=allTeacherData[tid]||{};
   const s=(td.students||[]).find(x=>x.id===sid);
   const L={scattered:'متفرّق',combined:'مجتمع'};
-  juzSel.disabled=true; typeSel.disabled=true; if(btn) btn.disabled=true;
-  if(!s){ juzSel.innerHTML='<option value="">— اختر الطالب أولاً —</option>'; if(info) info.innerHTML=''; return; }
+  typeSel.disabled=false; juzSel.disabled=false; if(btn) btn.disabled=false;
+  if(!s){
+    fillManJuzList(typeSel.value||'scattered');
+    if(info) info.innerHTML=''; updateManChoiceHint(); return;
+  }
   const st=manDueState(tid,s);
   if(!st.next){
-    juzSel.innerHTML='<option value="">لا اختبار مستحق</option>';
-    if(info) info.innerHTML='<div style="background:#f3f3f3;border:1px solid #ddd;border-radius:10px;padding:9px 12px;margin-bottom:12px;font-size:13px;">✅ أتمّ هذا الطالب كل الاختبارات في التسلسل.</div>';
-    return;
+    fillManJuzList(typeSel.value||'scattered');
+    if(info) info.innerHTML='<div style="background:#f3f3f3;border:1px solid #ddd;border-radius:10px;padding:9px 12px;margin-bottom:12px;font-size:13px;">✅ أتمّ هذا الطالب كل الاختبارات في التسلسل — يمكنك اختيار أي اختبار آخر.</div>';
+    updateManChoiceHint(); return;
   }
   const it=st.next;
   typeSel.value=it.type;
-  juzSel.innerHTML=`<option value="${it.juzNum}|${it.juzName}">الجزء ${it.juzNum} — ${it.juzName}</option>`;
-  if(btn) btn.disabled=false;
+  fillManJuzList(it.type,it.juzNum);
   const txt=`${L[it.type]} — الجزء ${it.juzNum} (${it.juzName})`;
   let note='';
   if(st.pend) note='<br>ℹ️ لدى الطالب ترشيح قائم من المحفّظ — يمكنك إجراؤه من تبويب الترشيحات بدل إنشاء اختبار مباشر مكرَّر.';
   else if(st.failed) note='<br>↩ سبق ألّا ينجح فيه — هذه إعادة، والحفظ موقوف حتى النجاح.';
-  if(info) info.innerHTML=`<div style="background:#eef7f1;border:1px solid #bfdcc9;color:#1a5c3a;border-radius:10px;padding:9px 12px;margin-bottom:12px;font-size:13px;line-height:1.9;">📌 <b>الاختبار المستحق حسب التسلسل:</b> ${txt}${note}${st.upcoming.length?`<div style="font-size:11.5px;opacity:.85;">التالي: ${st.upcoming.map(u=>`${L[u.type]} ${u.juzNum}`).join(' ← ')}</div>`:''}</div>`;
+  if(info) info.innerHTML=`<div style="background:#eef7f1;border:1px solid #bfdcc9;color:#1a5c3a;border-radius:10px;padding:9px 12px;margin-bottom:12px;font-size:13px;line-height:1.9;">📌 <b>الاختبار المستحق حسب التسلسل:</b> ${txt}${note}${st.upcoming.length?`<div style="font-size:11.5px;opacity:.85;">التالي: ${st.upcoming.map(u=>`${L[u.type]} ${u.juzNum}`).join(' ← ')}</div>`:''}<div style="font-size:11.5px;opacity:.85;">هذا مقترح فقط؛ يمكنك تغيير النوع ورقم الاختبار.</div></div>`;
+  updateManChoiceHint();
+}
+// عند تغيير النوع يدوياً: تُحدَّث قائمة الأجزاء (مع اختيار المستحق إن كان من نفس النوع)
+function onManTypeChange(){
+  const type=document.getElementById('manType').value;
+  const tid=document.getElementById('manTeacher').value, sid=document.getElementById('manStudent').value;
+  const s=((allTeacherData[tid]||{}).students||[]).find(x=>x.id===sid);
+  const due=s?manDueState(tid,s).next:null;
+  fillManJuzList(type,(due&&due.type===type)?due.juzNum:null);
+  updateManChoiceHint();
+}
+// تنبيه غير مانع حين يختلف الاختيار عن المستحق
+function updateManChoiceHint(){
+  const box=document.getElementById('manChoiceHint'); if(!box) return;
+  const tid=document.getElementById('manTeacher').value, sid=document.getElementById('manStudent').value;
+  const s=((allTeacherData[tid]||{}).students||[]).find(x=>x.id===sid);
+  const type=document.getElementById('manType').value, juzVal=document.getElementById('manJuz').value;
+  if(!s||!juzVal){ box.style.display='none'; box.innerHTML=''; return; }
+  const due=manDueState(tid,s).next;
+  const pick=examKeyOf(type,juzVal.split('|')[0]);
+  if(due&&due.key===pick){ box.style.display='none'; box.innerHTML=''; return; }
+  box.style.display='block';
+  box.innerHTML='<div style="background:#fff8e6;border:1px solid #f0dfb8;color:#7a5b14;border-radius:10px;padding:8px 12px;margin-bottom:12px;font-size:12.5px;">⚠️ اخترتَ اختبارًا مختلفًا عن المستحق حسب التسلسل.</div>';
 }
 
 // ── التحقق من الدرجة ──
