@@ -4684,11 +4684,22 @@ function examKeyOf(type,juzNum){
 }
 function examDueText(it){ return `${examTypeLabel[it.type]} — الجزء ${it.juzNum} (${it.juzName})`; }
 function _examMine(r,s){ return r.studentId===s.id||(r.studentName&&r.studentName===s.name); }
+// اجتياز اختبار مجتمع (مثل 30-28) يغطي ما دونه: المتفرّق لكل جزء ضمن المدى، وأي مجتمع مداه داخل مداه
+function examExpandPassed(set){
+  const out=new Set(set);
+  set.forEach(k=>{
+    const m=/^c:(\d+)-(\d+)$/.exec(k); if(!m) return;
+    const hi=+m[1], lo=+m[2];
+    for(let n=lo;n<=hi;n++) out.add('s:'+n);
+    examSequence().forEach(it=>{ if(it.type==='combined'&&it.max<=hi&&it.min>=lo) out.add(it.key); });
+  });
+  return out;
+}
 function examPassedKeys(s){
   const k=new Set();
   examResultsAll.forEach(r=>{ if(r.passed&&_examMine(r,s)) k.add(examKeyOf(r.type,r.juzNum)); });
   exams.forEach(e=>{ if(e.status==='passed'&&_examMine(e,s)) k.add(examKeyOf(e.type,e.juzNum)); });
-  return k;
+  return examExpandPassed(k);
 }
 // حالة الطالب في تسلسل الاختبارات
 function studentExamState(s){
@@ -4697,7 +4708,8 @@ function studentExamState(s){
   let j=parseInt(s.juz,10); if(!(j>0)) j=passed.has('s:1')?0:31;
   const slack=passed.size?1:0; // بعد أول نجاح مسجّل نشترط وجود سجل للاختبار الذي يلي الجزء الحالي مباشرة (كالمجتمع)
   const next=seq.find(it=>!passed.has(it.key)&&!(it.min>j+slack))||null;
-  const pend=exams.find(e=>_examMine(e,s)&&(e.status==='pending'||e.status==='scheduled'))||null;
+  // ترشيح قائم لاختبار أصبح مغطّى باجتياز مجتمع أكبر لا يوقف الحفظ
+  const pend=exams.find(e=>_examMine(e,s)&&(e.status==='pending'||e.status==='scheduled')&&!passed.has(examKeyOf(e.type,e.juzNum)))||null;
   let failed=false;
   if(next){
     failed=examResultsAll.some(r=>!r.passed&&_examMine(r,s)&&examKeyOf(r.type,r.juzNum)===next.key)
