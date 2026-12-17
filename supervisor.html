@@ -5594,6 +5594,29 @@ function onRepScopeChange(){
   refreshSupervisorReportPreview();
 }
 
+// دمج إعادة الاختبار الناجح في التقارير: يظهر الاختبار الناجح مرة واحدة فقط بأعلى درجة (الأعلى يحلّ محل القديم، والأقل لا يغيّر شيئاً).
+// ومحاولة "لم ينجح" بعد نجاحه في نفس الاختبار لا تُحتسب في الإنجاز. المحاولات الراسبة قبل النجاح تبقى كما هي.
+function dedupeExamResults(all){
+  const keyOf=r=>{
+    const p=String(r.juzNum==null?'':r.juzNum).split('-').map(x=>parseInt(x,10)).filter(n=>!isNaN(n));
+    const k=(r.type==='combined'&&p.length===2)?'c'+Math.max(...p)+'-'+Math.min(...p):'s'+(p[0]||'');
+    return (r.studentName||r.studentId||'')+'|'+(r.teacherId||'')+'|'+k;
+  };
+  const t=r=>new Date(r.examDate).getTime()||0;
+  const best=new Map(), firstPass=new Map();
+  (all||[]).forEach(r=>{
+    if(!r.passed) return;
+    const k=keyOf(r), b=best.get(k);
+    if(!b||(+r.totalScore>+b.totalScore)||(+r.totalScore===+b.totalScore&&t(r)<t(b))) best.set(k,r);
+    if(!firstPass.has(k)||t(r)<firstPass.get(k)) firstPass.set(k,t(r));
+  });
+  return (all||[]).filter(r=>{
+    const k=keyOf(r);
+    if(r.passed) return best.get(k)===r;
+    return !(firstPass.has(k)&&t(r)>firstPass.get(k)); // راسب بعد أن نجح سابقاً
+  });
+}
+
 function getSupervisorReportFiltered(){
   const period = document.getElementById('repPeriod').value;
   const typeF  = document.getElementById('repType').value;
@@ -5625,7 +5648,7 @@ function getSupervisorReportFiltered(){
     label= 'تقرير شهري — ' + from.toLocaleDateString('ar-EG',{month:'long',year:'numeric'});
   }
 
-  let results = allExamResultsFull.filter(r=>{
+  let results = dedupeExamResults(allExamResultsFull).filter(r=>{
     const d=new Date(r.examDate);
     return d>=from && d<=to;
   });
